@@ -41,7 +41,7 @@ A book since moved or deleted still reads at the path it had, errors name files 
 
 - `--list --json`: array of `{ id, title, ... }` in navigation order.
 - `--view --json`: `{ columns, rows, checks, sensitivities, ... }` with exact and displayed values (no formula graphs/sources; use `--value` for provenance). Comparison/transposed rows include per-cell `cells` (`line`, `column`).
-- `--value --json`: `{ line, column, exact, display, units, formula, note, source, calculation, inputs, dependents }`. Unpresented inputs inline their own `formula`/`calculation`/`inputs`; out-of-range `prior()` inputs carry `missing` instead of `column`.
+- `--value --json`: `{ line, column, value, display, units, formula, note, source, calculation, inputs, dependents }`. Unpresented inputs inline their own `formula`/`calculation`/`inputs`; out-of-range `prior()` inputs carry `missing` instead of `column`.
 - `--lines --json`: compact array of `{ name, label, kind, units, contra?, columns, exact, display, unresolved }` (or `{ name, error }` for unknown/unmatched lines; array of strings with `--names`). Values stay in natural direction; `contra: true` flags negated display.
 - `--check --json`: compact summary with `ok`, totals, `views` (problem views and failing checks only unless `--verbose`), `repeated`, and `unboxed`.
 

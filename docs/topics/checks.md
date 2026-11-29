@@ -24,7 +24,7 @@ checks:
 
 ## Evaluation rules
 
-- Checks run across every period presented by the folder's view, or by descendant views if the folder has no `view.yaml`.
+- Checks run across the folder's own or inherited periods (including periods a view omits), falling back to periods from descendant folders when the scope has none.
 - Checks work in natural direction (same as facts and formulas).
 - Structurally unavailable periods (e.g. first period of `prior(x)`) are omitted.
 - Periods where every fact referenced by the check is empty are omitted (e.g. balance-sheet ties skip income-statement-only periods).
