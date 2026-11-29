@@ -15,14 +15,16 @@ public static class HeadlessRunner
       HeadlessCommand.SetRegions => RunSetRegions(root, options.RegionsTable!, options.RegionsFile!),
       HeadlessCommand.ShowRegions => RunShowRegions(root, options.RegionsTable!, options.Output!),
       HeadlessCommand command => Run(
-        root, command, options.Query, options.Json, options.Lines, options.At, options.Names, options.Verbose),
+        root, command, options.Query, options.Json, options.Lines, options.At, options.Names, options.Verbose,
+        options.Views),
       _ => throw new ArgumentOutOfRangeException(nameof(options), options.Command, "not a headless command")
     };
   }
 
   /// <param name="at">The revision to read the book as, rather than the working tree.</param>
   public static int Run(string root, HeadlessCommand command, ViewQuery? query, bool json,
-    IReadOnlyList<string>? lines = null, string? at = null, bool names = false, bool verbose = false)
+    IReadOnlyList<string>? lines = null, string? at = null, bool names = false, bool verbose = false,
+    IReadOnlyList<string>? views = null)
   {
     using GitFiles? commit = at is null ? null : GitFiles.Open(root, at);
     Book book = Book.Load(root, commit);
@@ -31,7 +33,8 @@ public static class HeadlessRunner
       HeadlessCommand.List => RunList(book, json),
       HeadlessCommand.Lines => RunLines(book, lines!, json, names),
       HeadlessCommand.Check => RunCheck(book, json, verbose),
-      HeadlessCommand.View or HeadlessCommand.Value => RunView(book, query!, json),
+      HeadlessCommand.View => RunViews(book, views ?? [query!.ViewId], json),
+      HeadlessCommand.Value => RunValue(LoadView(book, query!.ViewId), query, json),
       _ => throw new ArgumentOutOfRangeException(nameof(command), command, "not a console command")
     };
   }
@@ -450,22 +453,43 @@ public static class HeadlessRunner
       : string.Join(", ", check.Periods.Zip(check.Deltas, (period, delta) => $"{period} {delta}"));
   }
 
-  private static int RunView(Book book, ViewQuery query, bool json)
+  private static int RunViews(Book book, IReadOnlyList<string> viewIds, bool json)
   {
-    View view = LoadView(book, query.ViewId);
-    if (query.Line is not null)
-    {
-      return RunValue(view, query, json);
-    }
-    ViewPayload payload = PayloadBuilder.Build(view, new Engine(view), 1);
+    ViewCatalog catalog = CatalogLoader.Load(book, 1);
+    List<(string Id, View View, ViewPayload Payload)> built = viewIds
+      .Select(id =>
+      {
+        View view = LoadView(book, catalog, id);
+        return (id, view, PayloadBuilder.Build(view, new Engine(view), 1));
+      })
+      .ToList();
     if (json)
     {
-      ViewTablePayload table = ViewTablePayloadBuilder.Build(query.ViewId, payload);
-      Console.WriteLine(JsonSerializer.Serialize(table, PayloadJson.TerminalOptions));
+      if (built.Count == 1)
+      {
+        ViewTablePayload table = ViewTablePayloadBuilder.Build(built[0].Id, built[0].Payload);
+        Console.WriteLine(JsonSerializer.Serialize(table, PayloadJson.TerminalOptions));
+      }
+      else
+      {
+        List<ViewTablePayload> tables = built
+          .Select(entry => ViewTablePayloadBuilder.Build(entry.Id, entry.Payload))
+          .ToList();
+        Console.WriteLine(JsonSerializer.Serialize(tables, PayloadJson.TerminalOptions));
+      }
     }
     else
     {
-      WriteTable(payload);
+      for (int index = 0; index < built.Count; index++)
+      {
+        if (index > 0)
+        {
+          Console.WriteLine();
+          Console.WriteLine("---");
+          Console.WriteLine();
+        }
+        WriteTable(built[index].View, built[index].Payload);
+      }
     }
     return 0;
   }
@@ -527,7 +551,11 @@ public static class HeadlessRunner
 
   private static View LoadView(Book book, string id)
   {
-    ViewCatalog catalog = CatalogLoader.Load(book, 1);
+    return LoadView(book, CatalogLoader.Load(book, 1), id);
+  }
+
+  private static View LoadView(Book book, ViewCatalog catalog, string id)
+  {
     if (!catalog.Views.Any(entry => entry.Id == id))
     {
       throw new InvalidDataException(
@@ -536,24 +564,42 @@ public static class HeadlessRunner
     return book.Views[id];
   }
 
-  private static void WriteTable(ViewPayload payload)
+  private static void WriteTable(View view, ViewPayload payload)
   {
+    List<RowPayload> rows = payload.Rows.Where(row => row.Kind != "spacer").ToList();
+    string prefix = view.Scope.Length > 0 ? $"{view.Scope}." : "";
+    bool shortenScope = prefix.Length > 0 && rows.Any(row => row.Name.StartsWith(prefix, StringComparison.Ordinal));
+
     Console.WriteLine(payload.Title);
     if (payload.Subtitle.Length > 0)
     {
       Console.WriteLine(payload.Subtitle);
     }
+    if (shortenScope)
+    {
+      Console.WriteLine($"Scope: {view.Scope}");
+    }
     Console.WriteLine();
 
+    List<int> keptColumns = Enumerable.Range(0, payload.Columns.Count)
+      .Where(index => rows.Any(row => index < row.Cells.Count && !string.IsNullOrEmpty(row.Cells[index].Display)))
+      .ToList();
+    if (keptColumns.Count == 0)
+    {
+      keptColumns = Enumerable.Range(0, payload.Columns.Count).ToList();
+    }
+
     var header = new List<string> { "Row", "Label" };
-    header.AddRange(payload.Columns.Select(column => column.Label));
+    header.AddRange(keptColumns.Select(index => payload.Columns[index].Label));
     WriteMarkdownRow(header);
     WriteMarkdownRow(header.Select(_ => "---"));
-    foreach (RowPayload row in payload.Rows.Where(row => row.Kind != "spacer"))
+    foreach (RowPayload row in rows)
     {
-      var values = new List<string> { row.Name, row.Label };
-      values.AddRange(row.Cells.Select(cell => cell.Display));
-      values.AddRange(Enumerable.Repeat("", payload.Columns.Count - row.Cells.Count));
+      string rowName = shortenScope && row.Name.StartsWith(prefix, StringComparison.Ordinal)
+        ? row.Name[prefix.Length..]
+        : row.Name;
+      var values = new List<string> { rowName, row.Label };
+      values.AddRange(keptColumns.Select(index => index < row.Cells.Count ? row.Cells[index].Display : ""));
       WriteMarkdownRow(values);
     }
 
@@ -594,13 +640,16 @@ public static class ViewTablePayloadBuilder
       .Select(column => new ViewTableColumnPayload(column.Name, column.Label))
       .ToList();
     List<ViewTableRowPayload> rows = payload.Rows.Select(row => Row(row, columns)).ToList();
+    List<CheckPayload> checks = payload.Checks
+      .Select(check => check with { Expression = null })
+      .ToList();
     return new ViewTablePayload(
       id,
       payload.Title,
       Present(payload.Subtitle),
       columns,
       rows,
-      payload.Checks,
+      checks,
       payload.Sensitivities);
   }
 

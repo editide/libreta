@@ -967,6 +967,97 @@ public class CommandLineTests
   }
 
   [Fact]
+  public void ParsesMultipleViewIds()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--view", "dcf/wacc", "dcf/terminal-value"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.View);
+    options.Query.ShouldBe(new ViewQuery("dcf/wacc"));
+    options.Views.ShouldBe(["dcf/wacc", "dcf/terminal-value"]);
+  }
+
+  [Fact]
+  public void ViewJsonStripsCheckExpressionSpans()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = Run(fixture.Root, HeadlessCommand.View, new ViewQuery("cost-review"), true);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    using JsonDocument document = JsonDocument.Parse(output);
+    JsonElement check = document.RootElement.GetProperty("checks").EnumerateArray().ShouldHaveSingleItem();
+    check.TryGetProperty("expression", out _).ShouldBeFalse();
+  }
+
+  [Fact]
+  public void ViewMarkdownShortensLocalScopeAndDropsAllEmptyColumns()
+  {
+    // Arrange
+    using CheckBookFixture fixture = new(
+      """
+      formulas:
+        result:
+          formula: input
+      """,
+      view: """
+        title: Summary
+        columns: [2024, 2025, 2026]
+        rows:
+          - line: input
+          - line: result
+        """,
+      factsCsv: "line_item,2024,2025,2026\ninput,10,20,\n");
+
+    // Act
+    (int exitCode, string output) = Run(fixture.Root, HeadlessCommand.View, new ViewQuery("v"), false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldContain("Scope: v");
+    output.ShouldContain("| Row | Label | 2024 | 2025 |");
+    output.ShouldNotContain("| 2026 |");
+    output.ShouldContain("| input | Input | 10.00 | 20.00 |");
+    output.ShouldNotContain("| v.input |");
+  }
+
+  [Fact]
+  public void ViewMultipleIdsRendersAllViewsInPlainAndJson()
+  {
+    // Arrange
+    using var fixture = new ViewFixture();
+    fixture.WriteStatement();
+    fixture.Write("summary/view.yaml", """
+      title: Summary
+      columns: [2024, 2025]
+      rows:
+        - line: statement.revenue
+      """);
+    fixture.Write("book.yaml", "name: Test\nshort_name: Test\nunits: millions\nnavigation: [statement, summary]\n");
+
+    // Act
+    (int plainExit, string plainOutput) = Run(
+      fixture.Root, HeadlessCommand.View, null, false, views: ["statement", "summary"]);
+    (int jsonExit, string jsonOutput) = Run(
+      fixture.Root, HeadlessCommand.View, null, true, views: ["statement", "summary"]);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldContain("Statement");
+    plainOutput.ShouldContain("---");
+    plainOutput.ShouldContain("Summary");
+    jsonExit.ShouldBe(0);
+    using JsonDocument document = JsonDocument.Parse(jsonOutput);
+    document.RootElement.ValueKind.ShouldBe(JsonValueKind.Array);
+    document.RootElement.EnumerateArray().Select(view => view.GetProperty("id").GetString())
+      .ShouldBe(["statement", "summary"]);
+  }
+
+  [Fact]
   public void ViewJsonReturnsACompactRenderedTableAndSkipsAnInvalidUnusedConditionalInput()
   {
     // Arrange
@@ -1511,14 +1602,16 @@ public class CommandLineTests
     bool json,
     List<string>? lines = null,
     bool names = false,
-    bool verbose = false)
+    bool verbose = false,
+    List<string>? views = null)
   {
     TextWriter original = Console.Out;
     using var writer = new StringWriter();
     try
     {
       Console.SetOut(writer);
-      int exitCode = HeadlessRunner.Run(root, command, query, json, lines, names: names, verbose: verbose);
+      int exitCode = HeadlessRunner.Run(
+        root, command, query, json, lines, names: names, verbose: verbose, views: views);
       return (exitCode, writer.ToString());
     }
     finally

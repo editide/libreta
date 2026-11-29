@@ -19,7 +19,7 @@ Add `--at <git-rev>` to any of `--list`, `--view`, `--value`, `--lines`, `--chec
 | Command | Output & behavior |
 | --- | --- |
 | `libreta [<root>] --list [--json]` | View ids in navigation order. |
-| `libreta [<root>] --view <view-id> [--json]` | Full view as Markdown table (or JSON). |
+| `libreta [<root>] --view <view-id>... [--json]` | One or more views as Markdown tables (or JSON: object for one view, array for multiple). Markdown shortens rows in the view's own scope and drops all-empty columns. |
 | `libreta [<root>] --value <view-id> <line> <col> [--json]` | Exact unrounded value for one presented cell (addresses underlying line/column even if transposed). Exits `1` if unresolved or not presented; with `--json`, still prints payload before exiting so missing `inputs` are visible. |
 | `libreta [<root>] --lines [<line\|pattern>...] [--names] [--json]` | One or more qualified lines or `*` wildcards (or every line if omitted) across scope periods + applicable column formulas, formatted by each scope's `formats.yaml`. Plain output omits empty/unresolved columns; `--names` lists matching line names without evaluating cells. Exits `1` only on unknown/unmatched/error lines. |
 | `libreta [<root>] --check [--verbose] [--json]` | Validate checks, formulas, missing lines, repeated lines, unboxed facts; prints only views with problems unless `--verbose` is passed (see `--docs checks`). |

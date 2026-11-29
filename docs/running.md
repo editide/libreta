@@ -103,11 +103,14 @@ List view ids in navigation order:
 libreta books/spacex --list
 ```
 
-Print one complete view as a Markdown table:
+Print one or more views as Markdown tables:
 
 ```bash
 libreta books/spacex --view dcf/terminal-value
+libreta books/spacex --view dcf/wacc dcf/terminal-value
 ```
+
+Markdown tables print `Scope: <scope>` once and shorten local row names, dropping all-empty columns; `--json` returns an object for one view or an array for multiple.
 
 Print the engine's exact, unrounded value for one presented cell:
 

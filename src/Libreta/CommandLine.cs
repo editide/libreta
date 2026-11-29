@@ -30,6 +30,7 @@ public class CommandLineOptions
   public bool PortSpecified { get; private init; }
   public HeadlessCommand? Command { get; private init; }
   public ViewQuery? Query { get; private init; }
+  public List<string>? Views { get; private init; }
   public List<string>? Lines { get; private init; }
   /// <summary>The cell a launch opens the page at, by qualified line and column name.</summary>
   public (string Line, string Column)? Cell { get; private init; }
@@ -64,6 +65,7 @@ public class CommandLineOptions
     bool portSpecified = false;
     HeadlessCommand? command = null;
     ViewQuery? query = null;
+    List<string>? views = null;
     List<string>? lines = null;
     (string, string)? cell = null;
     bool noOpen = false;
@@ -96,7 +98,13 @@ public class CommandLineOptions
           RequireNoCommand(command, argument);
           Require(arguments, index, 1);
           command = HeadlessCommand.View;
-          query = new ViewQuery(arguments[++index]);
+          views = arguments.Skip(index + 1).TakeWhile(name => !name.StartsWith('-')).ToList();
+          if (views.Count == 0)
+          {
+            throw new ArgumentException("--view requires at least one argument.");
+          }
+          query = new ViewQuery(views[0]);
+          index += views.Count;
           break;
         case "--value":
           RequireNoCommand(command, argument);
@@ -237,6 +245,7 @@ public class CommandLineOptions
       PortSpecified = portSpecified,
       Command = command,
       Query = query,
+      Views = views,
       Lines = lines,
       Cell = cell,
       NoOpen = noOpen,
@@ -259,7 +268,7 @@ public class CommandLineOptions
     writer.WriteLine("  libreta [<book-root>] --cell <line> <column> [--no-open] [--json]   (the page at a cell, by " +
       "qualified line name; --json prints its address and how many open pages selected it)");
     writer.WriteLine("  libreta [<book-root>] --list [--json]");
-    writer.WriteLine("  libreta [<book-root>] --view <view-id> [--json]");
+    writer.WriteLine("  libreta [<book-root>] --view <view-id>... [--json]");
     writer.WriteLine("  libreta [<book-root>] --value <view-id> <line> <column> [--json]");
     writer.WriteLine("  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (lines by qualified " +
       "name or * wildcard, or every line)");
