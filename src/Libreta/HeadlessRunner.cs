@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Libreta;
 
@@ -13,23 +14,27 @@ public static class HeadlessRunner
       HeadlessCommand.Export => RunExport(root, options.Output!, options.At, interfaceFolder),
       HeadlessCommand.SetRegions => RunSetRegions(root, options.RegionsTable!, options.RegionsFile!),
       HeadlessCommand.ShowRegions => RunShowRegions(root, options.RegionsTable!, options.Output!),
-      HeadlessCommand command => Run(root, command, options.Query, options.Json, options.Lines, options.At),
+      HeadlessCommand command => Run(
+        root, command, options.Query, options.Json, options.Lines, options.At, options.Names, options.Verbose,
+        options.Views),
       _ => throw new ArgumentOutOfRangeException(nameof(options), options.Command, "not a headless command")
     };
   }
 
   /// <param name="at">The revision to read the book as, rather than the working tree.</param>
   public static int Run(string root, HeadlessCommand command, ViewQuery? query, bool json,
-    IReadOnlyList<string>? lines = null, string? at = null)
+    IReadOnlyList<string>? lines = null, string? at = null, bool names = false, bool verbose = false,
+    IReadOnlyList<string>? views = null)
   {
     using GitFiles? commit = at is null ? null : GitFiles.Open(root, at);
     Book book = Book.Load(root, commit);
     return command switch
     {
       HeadlessCommand.List => RunList(book, json),
-      HeadlessCommand.Lines => RunLines(book, lines!, json),
-      HeadlessCommand.Check => RunCheck(book, json),
-      HeadlessCommand.View or HeadlessCommand.Value => RunView(book, query!, json),
+      HeadlessCommand.Lines => RunLines(book, lines!, json, names),
+      HeadlessCommand.Check => RunCheck(book, json, verbose),
+      HeadlessCommand.View => RunViews(book, views ?? [query!.ViewId], json),
+      HeadlessCommand.Value => RunValue(LoadView(book, query!.ViewId), query, json),
       _ => throw new ArgumentOutOfRangeException(nameof(command), command, "not a console command")
     };
   }
@@ -95,7 +100,7 @@ public static class HeadlessRunner
     ViewCatalog catalog = CatalogLoader.Load(book, 1);
     if (json)
     {
-      Console.WriteLine(JsonSerializer.Serialize(catalog.Views, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(catalog.Views, PayloadJson.TerminalOptions));
       return 0;
     }
     foreach (ViewCatalogEntry entry in catalog.Views)
@@ -106,31 +111,133 @@ public static class HeadlessRunner
   }
 
   /// <summary>Loads the book once for every line, so a caller reading many pays one start, and reads every line in the
-  /// book when no name is given. Exits non-zero only when a name is unknown or fails to evaluate; a cell with no value
-  /// is marked, not a failure.</summary>
-  private static int RunLines(Book book, IReadOnlyList<string> names, bool json)
+  /// book when no name is given. Exits non-zero only when a name is unknown, a wildcard matches nothing, or a line
+  /// fails to evaluate; a cell with no value is marked, not a failure.</summary>
+  private static int RunLines(Book book, IReadOnlyList<string> requests, bool json, bool namesOnly)
   {
+    List<(string Name, string? Error)> resolved = ResolveLineRequests(book, requests);
+    if (namesOnly)
+    {
+      return RunLineNames(book, resolved, json);
+    }
     var views = new Dictionary<string, (View View, Engine Engine)>();
-    IEnumerable<string> asked = names.Count > 0
-      ? names
-      : book.Facts.Keys.Concat(book.Formulas.Keys).Distinct().Order(StringComparer.Ordinal);
-    List<LinePayload> lines = asked.Select(name => ReadLine(book, views, name)).ToList();
+    List<LinePayload> lines = resolved
+      .Select(entry => entry.Error is not null
+        ? new LinePayload { Name = entry.Name, Error = entry.Error }
+        : ReadLine(book, views, entry.Name))
+      .ToList();
     if (json)
     {
-      Console.WriteLine(JsonSerializer.Serialize(lines, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(lines, PayloadJson.TerminalOptions));
     }
     else
     {
-      int width = lines.Select(line => line.Name.Length).DefaultIfEmpty().Max();
       foreach (LinePayload line in lines)
       {
-        string values = line.Error is not null
-          ? $"error: {line.Error}"
-          : string.Join(", ", line.Columns!.Zip(line.Display!, (column, display) => $"{column} {display}"));
-        Console.WriteLine($"{line.Name.PadRight(width)}  {values}");
+        if (line.Error is not null)
+        {
+          Console.WriteLine($"{line.Name}  error: {line.Error}");
+          continue;
+        }
+        string values = string.Join(", ", PopulatedValues(line));
+        Console.WriteLine(values.Length > 0 ? $"{line.Name}  {values}" : line.Name);
       }
     }
     return lines.Any(line => line.Error is not null) ? 1 : 0;
+  }
+
+  private static int RunLineNames(Book book, List<(string Name, string? Error)> resolved, bool json)
+  {
+    var names = new List<string>();
+    bool failed = false;
+    foreach ((string name, string? error) in resolved)
+    {
+      if (error is not null)
+      {
+        Console.Error.WriteLine(error);
+        failed = true;
+        continue;
+      }
+      string? canonical = book.Resolve(name, "");
+      if (canonical is null)
+      {
+        Console.Error.WriteLine($"Unknown line '{name}'.");
+        failed = true;
+        continue;
+      }
+      names.Add(canonical);
+    }
+    if (json)
+    {
+      Console.WriteLine(JsonSerializer.Serialize(names, PayloadJson.TerminalOptions));
+    }
+    else
+    {
+      foreach (string name in names)
+      {
+        Console.WriteLine(name);
+      }
+    }
+    return failed ? 1 : 0;
+  }
+
+  private static List<(string Name, string? Error)> ResolveLineRequests(Book book, IReadOnlyList<string> requests)
+  {
+    List<string> all = book.Facts.Keys.Concat(book.Formulas.Keys).Distinct().Order(StringComparer.Ordinal).ToList();
+    if (requests.Count == 0)
+    {
+      return all.Select(name => (name, (string?)null)).ToList();
+    }
+    var resolved = new List<(string Name, string? Error)>();
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+    foreach (string request in requests)
+    {
+      if (request.Contains('*'))
+      {
+        Regex pattern = WildcardRegex(request);
+        List<string> matches = all.Where(name => pattern.IsMatch(name)).ToList();
+        if (matches.Count == 0)
+        {
+          resolved.Add((request, $"No lines matching '{request}'."));
+          continue;
+        }
+        foreach (string match in matches)
+        {
+          if (seen.Add(match))
+          {
+            resolved.Add((match, null));
+          }
+        }
+      }
+      else
+      {
+        // An unknown name stays as typed, so its error names what was asked.
+        string name = book.Resolve(request, "") ?? request;
+        if (seen.Add(name))
+        {
+          resolved.Add((name, null));
+        }
+      }
+    }
+    return resolved;
+  }
+
+  private static Regex WildcardRegex(string pattern)
+  {
+    string normalized = BookStructure.Normalize(pattern);
+    return new Regex($"^{Regex.Escape(normalized).Replace("\\*", ".*")}$", RegexOptions.CultureInvariant);
+  }
+
+  private static IEnumerable<string> PopulatedValues(LinePayload line)
+  {
+    for (int index = 0; index < line.Columns!.Count; index++)
+    {
+      if (line.Unresolved?[index] == true || string.IsNullOrEmpty(line.Display![index]))
+      {
+        continue;
+      }
+      yield return $"{line.Columns[index]} {line.Display[index]}";
+    }
   }
 
   private static LinePayload ReadLine(Book book, Dictionary<string, (View View, Engine Engine)> views, string name)
@@ -193,7 +300,7 @@ public static class HeadlessRunner
 
   /// <summary>Every check in one pass, exiting non-zero on a failure, view error or missing line so a script can gate
   /// on it.</summary>
-  private static int RunCheck(Book book, bool json)
+  private static int RunCheck(Book book, bool json, bool verbose)
   {
     ViewCatalog catalog = CatalogLoader.Load(book, 1);
     var checkedViews = new List<CheckedView>();
@@ -218,7 +325,8 @@ public static class HeadlessRunner
           engine.ValidateCell(coordinate);
         }
         List<Check> checks = book.Checks.Where(check => check.Scope == view.Scope).ToList();
-        List<CheckPayload> checkPayloads = PayloadBuilder.BuildChecks(view, engine, checks);
+        List<CheckPayload> checkPayloads =
+          ViewTablePayloadBuilder.WithoutExpressions(PayloadBuilder.BuildChecks(view, engine, checks));
         checkedViews.Add(new CheckedView(entry.Id, entry.Title, null, checkPayloads, missing));
       }
       catch (Exception exception)
@@ -235,7 +343,8 @@ public static class HeadlessRunner
       try
       {
         View view = View.ForCheckScope(book, book.FoldersByScope[orphaned.Key]);
-        List<CheckPayload> checks = PayloadBuilder.BuildChecks(view, new Engine(view), orphaned);
+        List<CheckPayload> checks =
+          ViewTablePayloadBuilder.WithoutExpressions(PayloadBuilder.BuildChecks(view, new Engine(view), orphaned));
         checkedViews.Add(new CheckedView(id, id, null, checks, new List<string>()));
       }
       catch (Exception exception)
@@ -262,6 +371,12 @@ public static class HeadlessRunner
 
     if (json)
     {
+      List<CheckedView> reportedViews = verbose
+        ? checkedViews
+        : checkedViews
+          .Where(HasProblems)
+          .Select(view => view with { Checks = view.Checks.Where(check => !check.Passed).ToList() })
+          .ToList();
       Console.WriteLine(JsonSerializer.Serialize(
         new
         {
@@ -270,16 +385,17 @@ public static class HeadlessRunner
           Failed = failed,
           Errors = errors,
           MissingLines = missingLines,
-          Views = checkedViews,
+          Views = reportedViews,
           Repeated = repeated,
           Unboxed = unboxed
         },
-        PayloadJson.IndentedTerminalOptions));
+        PayloadJson.TerminalOptions));
       return ok ? 0 : 1;
     }
 
-    int width = checkedViews.Count == 0 ? 0 : checkedViews.Max(view => view.Id.Length);
-    foreach (CheckedView view in checkedViews)
+    List<CheckedView> printedViews = verbose ? checkedViews : checkedViews.Where(HasProblems).ToList();
+    int width = printedViews.Count == 0 ? 0 : printedViews.Max(view => view.Id.Length);
+    foreach (CheckedView view in printedViews)
     {
       Console.WriteLine($"{view.Id.PadRight(width)}  {Summarize(view)}");
       foreach (CheckPayload check in view.Checks.Where(check => !check.Passed))
@@ -299,12 +415,20 @@ public static class HeadlessRunner
     {
       Console.WriteLine($"unboxed: {table.Key} {SourceRegionWriter.Summarize(table)}");
     }
-    Console.WriteLine();
+    if (printedViews.Count > 0 || repeated.Count > 0 || unboxed.Count > 0)
+    {
+      Console.WriteLine();
+    }
     Console.WriteLine($"{passed + failed} checks in {checkedViews.Count} views: {passed} passed, {failed} failed, " +
       $"{errors} {Plural(errors, "view")} in error, {missingLines} missing {Plural(missingLines, "line")}" +
       (repeated.Count == 0 ? "" : $", {repeated.Count} repeated {Plural(repeated.Count, "line")}") +
       (unboxed.Count == 0 ? "" : $", {unboxed.Count} unboxed {Plural(unboxed.Count, "fact")}"));
     return ok ? 0 : 1;
+  }
+
+  private static bool HasProblems(CheckedView view)
+  {
+    return view.Error is not null || view.Missing.Count > 0 || view.Checks.Any(check => !check.Passed);
   }
 
   private static string Plural(int count, string word)
@@ -332,22 +456,43 @@ public static class HeadlessRunner
       : string.Join(", ", check.Periods.Zip(check.Deltas, (period, delta) => $"{period} {delta}"));
   }
 
-  private static int RunView(Book book, ViewQuery query, bool json)
+  private static int RunViews(Book book, IReadOnlyList<string> viewIds, bool json)
   {
-    View view = LoadView(book, query.ViewId);
-    if (query.Line is not null)
-    {
-      return RunValue(view, query, json);
-    }
-    ViewPayload payload = PayloadBuilder.Build(view, new Engine(view), 1);
+    ViewCatalog catalog = CatalogLoader.Load(book, 1);
+    List<(string Id, View View, ViewPayload Payload)> built = viewIds
+      .Select(id =>
+      {
+        View view = LoadView(book, catalog, id);
+        return (id, view, PayloadBuilder.Build(view, new Engine(view), 1));
+      })
+      .ToList();
     if (json)
     {
-      ViewTablePayload table = ViewTablePayloadBuilder.Build(query.ViewId, payload);
-      Console.WriteLine(JsonSerializer.Serialize(table, PayloadJson.TerminalOptions));
+      if (built.Count == 1)
+      {
+        ViewTablePayload table = ViewTablePayloadBuilder.Build(built[0].Id, built[0].Payload);
+        Console.WriteLine(JsonSerializer.Serialize(table, PayloadJson.TerminalOptions));
+      }
+      else
+      {
+        List<ViewTablePayload> tables = built
+          .Select(entry => ViewTablePayloadBuilder.Build(entry.Id, entry.Payload))
+          .ToList();
+        Console.WriteLine(JsonSerializer.Serialize(tables, PayloadJson.TerminalOptions));
+      }
     }
     else
     {
-      WriteTable(payload);
+      for (int index = 0; index < built.Count; index++)
+      {
+        if (index > 0)
+        {
+          Console.WriteLine();
+          Console.WriteLine("---");
+          Console.WriteLine();
+        }
+        WriteTable(built[index].View, built[index].Payload);
+      }
     }
     return 0;
   }
@@ -389,7 +534,7 @@ public static class HeadlessRunner
     {
       // An unresolved cell still prints, since its inputs show which one is missing.
       ValuePayload payload = ValuePayloadBuilder.Build(view, engine, query.ViewId, cell);
-      Console.WriteLine(JsonSerializer.Serialize(payload, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(payload, PayloadJson.TerminalOptions));
       return unresolved ? 1 : 0;
     }
     if (unresolved)
@@ -409,33 +554,74 @@ public static class HeadlessRunner
 
   private static View LoadView(Book book, string id)
   {
-    ViewCatalog catalog = CatalogLoader.Load(book, 1);
+    return LoadView(book, CatalogLoader.Load(book, 1), id);
+  }
+
+  private static View LoadView(Book book, ViewCatalog catalog, string id)
+  {
     if (!catalog.Views.Any(entry => entry.Id == id))
     {
-      throw new InvalidDataException(
-        $"Unknown view '{id}'. Available: {string.Join(", ", catalog.Views.Select(entry => entry.Id))}");
+      List<string> suggestions = SuggestViews(catalog, id);
+      string hint = suggestions.Count > 0
+        ? $" Did you mean: {string.Join(", ", suggestions)}?"
+        : "";
+      throw new InvalidDataException($"Unknown view '{id}'.{hint} Run with --list to list all views.");
     }
     return book.Views[id];
   }
 
-  private static void WriteTable(ViewPayload payload)
+  private static List<string> SuggestViews(ViewCatalog catalog, string requested)
   {
+    string normalized = requested.Replace('.', '/').Replace('_', '-');
+    return catalog.Views
+      .Select(entry => entry.Id)
+      .Where(candidate =>
+        candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase) ||
+        candidate.EndsWith($"/{normalized}", StringComparison.OrdinalIgnoreCase) ||
+        candidate.Contains(normalized, StringComparison.OrdinalIgnoreCase) ||
+        normalized.Contains(candidate, StringComparison.OrdinalIgnoreCase))
+      .OrderByDescending(candidate => candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase))
+      .ThenByDescending(candidate => candidate.EndsWith($"/{normalized}", StringComparison.OrdinalIgnoreCase))
+      .Take(5)
+      .ToList();
+  }
+
+  private static void WriteTable(View view, ViewPayload payload)
+  {
+    List<RowPayload> rows = payload.Rows.Where(row => row.Kind != "spacer").ToList();
+    string prefix = view.Scope.Length > 0 ? $"{view.Scope}." : "";
+    bool shortenScope = prefix.Length > 0 && rows.Any(row => row.Name.StartsWith(prefix, StringComparison.Ordinal));
+
     Console.WriteLine(payload.Title);
     if (payload.Subtitle.Length > 0)
     {
       Console.WriteLine(payload.Subtitle);
     }
+    if (shortenScope)
+    {
+      Console.WriteLine($"Scope: {view.Scope}");
+    }
     Console.WriteLine();
 
+    List<int> keptColumns = Enumerable.Range(0, payload.Columns.Count)
+      .Where(index => rows.Any(row => index < row.Cells.Count && !string.IsNullOrEmpty(row.Cells[index].Display)))
+      .ToList();
+    if (keptColumns.Count == 0)
+    {
+      keptColumns = Enumerable.Range(0, payload.Columns.Count).ToList();
+    }
+
     var header = new List<string> { "Row", "Label" };
-    header.AddRange(payload.Columns.Select(column => column.Label));
+    header.AddRange(keptColumns.Select(index => payload.Columns[index].Label));
     WriteMarkdownRow(header);
     WriteMarkdownRow(header.Select(_ => "---"));
-    foreach (RowPayload row in payload.Rows.Where(row => row.Kind != "spacer"))
+    foreach (RowPayload row in rows)
     {
-      var values = new List<string> { row.Name, row.Label };
-      values.AddRange(row.Cells.Select(cell => cell.Display));
-      values.AddRange(Enumerable.Repeat("", payload.Columns.Count - row.Cells.Count));
+      string rowName = shortenScope && row.Name.StartsWith(prefix, StringComparison.Ordinal)
+        ? row.Name[prefix.Length..]
+        : row.Name;
+      var values = new List<string> { rowName, row.Label };
+      values.AddRange(keptColumns.Select(index => index < row.Cells.Count ? row.Cells[index].Display : ""));
       WriteMarkdownRow(values);
     }
 
@@ -482,8 +668,14 @@ public static class ViewTablePayloadBuilder
       Present(payload.Subtitle),
       columns,
       rows,
-      payload.Checks,
+      WithoutExpressions(payload.Checks),
       payload.Sensitivities);
+  }
+
+  /// <summary>Drops the formula graph the page draws a check with; the terminal prints only the result.</summary>
+  public static List<CheckPayload> WithoutExpressions(IEnumerable<CheckPayload> checks)
+  {
+    return checks.Select(check => check with { Expression = null }).ToList();
   }
 
   private static ViewTableRowPayload Row(RowPayload row, List<ViewTableColumnPayload> columns)

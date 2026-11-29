@@ -27,7 +27,7 @@ try
 catch (ArgumentException exception)
 {
   Console.Error.WriteLine(exception.Message);
-  CommandLineOptions.PrintUsage(Console.Error);
+  Console.Error.WriteLine("Run 'libreta --help' for usage.");
   return 1;
 }
 
@@ -68,7 +68,7 @@ else
   if (found.Count == 0)
   {
     Console.Error.WriteLine($"no book found under {start}; pass a book root.");
-    CommandLineOptions.PrintUsage(Console.Error);
+    Console.Error.WriteLine("Run 'libreta --help' for usage.");
     return 1;
   }
   if (found.Count > 1)

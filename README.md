@@ -68,7 +68,7 @@ Paste this into Claude Code or another coding agent, from the folder where you w
 Install Libreta from https://github.com/editide/libreta by running its installer: on macOS or Linux,
 `curl -fsSL https://raw.githubusercontent.com/editide/libreta/main/install.sh | sh`; on Windows,
 `irm https://raw.githubusercontent.com/editide/libreta/main/install.ps1 | iex`.
-Read `libreta --docs format` and `libreta --docs running`.
+Run `libreta --docs` to see the available reference topics, and read topics as needed with `libreta --docs <topic>`.
 ```
 
 ## Why not Excel or regular code
@@ -153,15 +153,13 @@ rows:
   - line: gross_margin
 ```
 
-`style` names what a row is, `subtotal`, `total` or `supplemental`, and Libreta decides how it looks; see [Presentation](docs/format.md#presentation).
-Libreta has built-in formats for common units such as `percent` and `dollars`; a `formats.yaml` at or above a book adds or redefines units, see [Formats](docs/format.md#formats).
+`style` names what a row is, `subtotal`, `total` or `supplemental`, and Libreta decides how it looks; see [Views](docs/topics/views.md).
+Libreta has built-in formats for common units such as `percent` and `dollars`; a `formats.yaml` at or above a book adds or redefines units, see [Formats](docs/topics/formats.md).
 
 ## Documentation
 
-- [Book format](docs/format.md): facts, formulas, checks, views, signs, formats and composition.
-- [Running Libreta](docs/running.md): the server, headless commands, checks and export.
-
-Both are also built in: `libreta --docs format`, `libreta --docs running`.
+The reference is [docs/topics](docs/topics/index.md), one file per topic: facts, formulas, views, checks, formats, composition, sensitivities, source regions, the command line, and export.
+It is built in too: `libreta --docs` lists the topics, and `libreta --docs <topic>` prints one.
 
 These are more for agents to consume than for humans to learn.
 

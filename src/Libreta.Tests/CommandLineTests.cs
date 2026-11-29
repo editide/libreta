@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Shouldly;
 using Xunit;
 
@@ -368,8 +369,16 @@ public class CommandLineTests
 
   [Theory]
   [InlineData("--docs", DocumentationTopic.Index)]
-  [InlineData("--docs format", DocumentationTopic.Format)]
-  [InlineData("--docs running", DocumentationTopic.Running)]
+  [InlineData("--docs facts", DocumentationTopic.Facts)]
+  [InlineData("--docs formulas", DocumentationTopic.Formulas)]
+  [InlineData("--docs views", DocumentationTopic.Views)]
+  [InlineData("--docs checks", DocumentationTopic.Checks)]
+  [InlineData("--docs formats", DocumentationTopic.Formats)]
+  [InlineData("--docs composition", DocumentationTopic.Composition)]
+  [InlineData("--docs sensitivities", DocumentationTopic.Sensitivities)]
+  [InlineData("--docs regions", DocumentationTopic.Regions)]
+  [InlineData("--docs cli", DocumentationTopic.Cli)]
+  [InlineData("--docs export", DocumentationTopic.Export)]
   public void ParsesDocumentationCommands(string commandLine, DocumentationTopic topic)
   {
     // Arrange
@@ -400,6 +409,8 @@ public class CommandLineTests
 
   [Theory]
   [InlineData("--docs unknown")]
+  [InlineData("--docs format")]
+  [InlineData("--docs running")]
   [InlineData("books/spacex --docs")]
   [InlineData("--docs --check")]
   [InlineData("--docs --json")]
@@ -413,8 +424,17 @@ public class CommandLineTests
   }
 
   [Theory]
-  [InlineData(DocumentationTopic.Format, "# Book format", "## Project structure")]
-  [InlineData(DocumentationTopic.Running, "# Running Libreta", "## Preview a book")]
+  [InlineData(DocumentationTopic.Index, "# Libreta documentation", "facts")]
+  [InlineData(DocumentationTopic.Facts, "# Facts", "## The two sign conventions")]
+  [InlineData(DocumentationTopic.Formulas, "# Formulas", "## Cell resolution order")]
+  [InlineData(DocumentationTopic.Views, "# Views", "## Cross-book comparison views")]
+  [InlineData(DocumentationTopic.Checks, "# Checks", "## Running `--check`")]
+  [InlineData(DocumentationTopic.Formats, "# Formats", "## Built-in units")]
+  [InlineData(DocumentationTopic.Composition, "# Book Layout & Composition", "## Wildcard `books::`")]
+  [InlineData(DocumentationTopic.Sensitivities, "# Sensitivities", "## `sensitivities.yaml`")]
+  [InlineData(DocumentationTopic.Regions, "# Source Images & Regions", "## Recording regions (`--set-regions`)")]
+  [InlineData(DocumentationTopic.Cli, "# CLI & Headless Commands", "## `--json` payload summary")]
+  [InlineData(DocumentationTopic.Export, "# Export", "## Excel workbook (`.xlsx`)")]
   public void PrintsPackagedDocumentation(
     DocumentationTopic topic,
     string expectedHeading,
@@ -430,6 +450,22 @@ public class CommandLineTests
     string output = writer.ToString();
     output.ShouldContain(expectedHeading);
     output.ShouldContain(expectedSection);
+  }
+
+  [Fact]
+  public void TheIndexListsEveryTopicAndNothingElse()
+  {
+    // Arrange
+    using var writer = new StringWriter();
+
+    // Act
+    Documentation.Write(DocumentationTopic.Index, writer);
+
+    // Assert
+    List<string> listed = Regex.Matches(writer.ToString(), @"^- `([a-z]+)`", RegexOptions.Multiline)
+      .Select(match => match.Groups[1].Value)
+      .ToList();
+    listed.ShouldBe(Documentation.Topics.Select(topic => topic.Name));
   }
 
   [Fact]
@@ -606,7 +642,7 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(1);
-    output.ShouldContain("\"ok\": false");
+    output.ShouldContain("\"ok\":false");
     output.ShouldContain("typo");
     output.ShouldContain("v.result[2024]");
   }
@@ -807,8 +843,8 @@ public class CommandLineTests
     exitCode.ShouldBe(0);
     output.ShouldContain("unboxed: v/facts/inputs.yaml input[2025]");
     output.ShouldContain(", 1 unboxed fact");
-    json.ShouldContain("\"unboxed\": [");
-    json.ShouldContain("\"table\": \"v/facts/inputs.yaml\"");
+    json.ShouldContain("\"unboxed\":[");
+    json.ShouldContain("\"table\":\"v/facts/inputs.yaml\"");
   }
 
   [Fact]
@@ -834,7 +870,7 @@ public class CommandLineTests
     output.ShouldContain(
       "unboxed: v/facts/inputs.yaml fourth[2024], fourth[2025], input[2024], input[2025], other[2024] (+3 more)");
     output.ShouldContain(", 8 unboxed facts");
-    json.ShouldContain("\"line\": \"third\"");
+    json.ShouldContain("\"line\":\"third\"");
   }
 
   [Fact]
@@ -859,7 +895,65 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(0);
-    output.ShouldContain("1 checks in 1 views: 1 passed, 0 failed");
+    output.ShouldBe("1 checks in 1 views: 1 passed, 0 failed, 0 views in error, 0 missing lines\n".ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void CheckVerboseIncludesPassingViewsAndChecksInPlainAndJson()
+  {
+    // Arrange
+    using CheckBookFixture fixture = new(
+      """
+      formulas:
+        result:
+          formula: 1
+      """,
+      checks: """
+        checks:
+          result:
+            formula: result
+            expect: 1
+        """);
+
+    // Act
+    (int quietJsonExit, string quietJson) = RunCheck(fixture.Root, true, verbose: false);
+    (int verbosePlainExit, string verbosePlain) = RunCheck(fixture.Root, false, verbose: true);
+    (int verboseJsonExit, string verboseJson) = RunCheck(fixture.Root, true, verbose: true);
+
+    // Assert
+    quietJsonExit.ShouldBe(0);
+    quietJson.TrimEnd().ShouldNotContain('\n');
+    using JsonDocument quietDoc = JsonDocument.Parse(quietJson);
+    quietDoc.RootElement.GetProperty("views").GetArrayLength().ShouldBe(0);
+
+    verbosePlainExit.ShouldBe(0);
+    verbosePlain.ShouldContain("v  1 passed");
+
+    verboseJsonExit.ShouldBe(0);
+    using JsonDocument verboseDoc = JsonDocument.Parse(verboseJson);
+    JsonElement view = verboseDoc.RootElement.GetProperty("views").EnumerateArray().ShouldHaveSingleItem();
+    JsonElement check = view.GetProperty("checks").EnumerateArray().ShouldHaveSingleItem();
+    check.GetProperty("passed").GetBoolean().ShouldBeTrue();
+    check.TryGetProperty("expression", out _).ShouldBeFalse();
+  }
+
+  [Fact]
+  public void ParsesCheckWithVerboseFlag()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--check", "--verbose"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.Check);
+    options.Verbose.ShouldBeTrue();
+  }
+
+  [Fact]
+  public void RejectsVerboseWithoutCheck()
+  {
+    // Act & Assert
+    Should.Throw<ArgumentException>(() => CommandLineOptions.Parse(["books/spacex", "--list", "--verbose"]))
+      .Message.ShouldContain("--verbose");
   }
 
   [Fact]
@@ -887,6 +981,133 @@ public class CommandLineTests
     // Assert
     exitCode.ShouldBe(1);
     output.ShouldContain("unknown column");
+  }
+
+  [Fact]
+  public void ParsesMultipleViewIds()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--view", "dcf/wacc", "dcf/terminal-value"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.View);
+    options.Query.ShouldBe(new ViewQuery("dcf/wacc"));
+    options.Views.ShouldBe(["dcf/wacc", "dcf/terminal-value"]);
+  }
+
+  [Fact]
+  public void ViewJsonStripsCheckExpressionSpans()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = Run(fixture.Root, HeadlessCommand.View, new ViewQuery("cost-review"), true);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    using JsonDocument document = JsonDocument.Parse(output);
+    JsonElement check = document.RootElement.GetProperty("checks").EnumerateArray().ShouldHaveSingleItem();
+    check.TryGetProperty("expression", out _).ShouldBeFalse();
+  }
+
+  [Fact]
+  public void ViewMarkdownShortensLocalScopeAndDropsAllEmptyColumns()
+  {
+    // Arrange
+    using CheckBookFixture fixture = new(
+      """
+      formulas:
+        result:
+          formula: input
+      """,
+      view: """
+        title: Summary
+        columns: [2024, 2025, 2026]
+        rows:
+          - line: input
+          - line: result
+        """,
+      factsCsv: "line_item,2024,2025,2026\ninput,10,20,\n");
+
+    // Act
+    (int exitCode, string output) = Run(fixture.Root, HeadlessCommand.View, new ViewQuery("v"), false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldContain("Scope: v");
+    output.ShouldContain("| Row | Label | 2024 | 2025 |");
+    output.ShouldNotContain("| 2026 |");
+    output.ShouldContain("| input | Input | 10.00 | 20.00 |");
+    output.ShouldNotContain("| v.input |");
+  }
+
+  [Fact]
+  public void ViewMultipleIdsRendersAllViewsInPlainAndJson()
+  {
+    // Arrange
+    using var fixture = new ViewFixture();
+    fixture.WriteStatement();
+    fixture.Write("summary/view.yaml", """
+      title: Summary
+      columns: [2024, 2025]
+      rows:
+        - line: statement.revenue
+      """);
+    fixture.Write("book.yaml", "name: Test\nshort_name: Test\nunits: millions\nnavigation: [statement, summary]\n");
+
+    // Act
+    (int plainExit, string plainOutput) = Run(
+      fixture.Root, HeadlessCommand.View, null, false, views: ["statement", "summary"]);
+    (int jsonExit, string jsonOutput) = Run(
+      fixture.Root, HeadlessCommand.View, null, true, views: ["statement", "summary"]);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldContain("Statement");
+    plainOutput.ShouldContain("---");
+    plainOutput.ShouldContain("Summary");
+    jsonExit.ShouldBe(0);
+    using JsonDocument document = JsonDocument.Parse(jsonOutput);
+    document.RootElement.ValueKind.ShouldBe(JsonValueKind.Array);
+    document.RootElement.EnumerateArray().Select(view => view.GetProperty("id").GetString())
+      .ShouldBe(["statement", "summary"]);
+  }
+
+  [Fact]
+  public void UnknownViewSuggestsNormalizedMatchAndPointsToList()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    InvalidDataException dotMatch = Should.Throw<InvalidDataException>(() =>
+      Run(fixture.Root, HeadlessCommand.View, new ViewQuery("cost_review"), false));
+    InvalidDataException unmatched = Should.Throw<InvalidDataException>(() =>
+      Run(fixture.Root, HeadlessCommand.View, new ViewQuery("nowhere"), false));
+
+    // Assert
+    dotMatch.Message.ShouldBe(
+      "Unknown view 'cost_review'. Did you mean: cost-review? Run with --list to list all views.");
+    unmatched.Message.ShouldBe("Unknown view 'nowhere'. Run with --list to list all views.");
+  }
+
+  [Fact]
+  public void ListAndValueJsonAreCompactSingleLine()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    (int listExit, string listJson) = Run(fixture.Root, HeadlessCommand.List, null, true);
+    (int valueExit, string valueJson) = Run(
+      fixture.Root, HeadlessCommand.Value, new ViewQuery("cost-review", "result", "2024"), true);
+
+    // Assert
+    listExit.ShouldBe(0);
+    listJson.TrimEnd().ShouldNotContain('\n');
+    valueExit.ShouldBe(0);
+    valueJson.TrimEnd().ShouldNotContain('\n');
   }
 
   [Fact]
@@ -1037,7 +1258,7 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(0);
-    output.ShouldContain("\"value\": \"41\"");
+    output.ShouldContain("\"value\":\"41\"");
   }
 
   [Fact]
@@ -1071,7 +1292,7 @@ public class CommandLineTests
       : new ViewQuery("cost-review");
 
     // Act
-    (int exitCode, string output) = Run(fixture.Root, command, query, true);
+    (int exitCode, string output) = Run(fixture.Root, command, query, true, verbose: command == HeadlessCommand.Check);
 
     // Assert
     exitCode.ShouldBe(0);
@@ -1305,20 +1526,152 @@ public class CommandLineTests
     // Assert
     exitCode.ShouldBe(1);
     output.ShouldBe("""
-      historical.segments.total    2024 9.3, 2025 14.5
+      historical.segments.total  2024 9.3, 2025 14.5
       historical.segments.missing  error: Unknown line 'historical.segments.missing'.
 
       """.ReplaceLineEndings());
   }
 
-  private static (int ExitCode, string Output) RunCheck(string root, bool json)
+  [Fact]
+  public void LinesPlainOutputOmitsUnresolvedColumns()
   {
-    return Run(root, HeadlessCommand.Check, null, json);
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["historical.segments.change"], false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldBe("historical.segments.change  2025 5.2\n".ReplaceLineEndings());
   }
 
-  private static (int ExitCode, string Output) RunLines(string root, List<string> lines, bool json)
+  [Fact]
+  public void LinesWildcardFiltersMatchingLinesAndDeduplicates()
   {
-    return Run(root, HeadlessCommand.Lines, null, json, lines);
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(
+      fixture.Root, ["historical.segments.c*", "*cost"], false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldBe("""
+      historical.segments.change  2025 5.2
+      historical.segments.connectivity  2024 7.3, 2025 11.5
+      historical.segments.cost  2024 4.0, 2025 5.0
+
+      """.ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesReadALineOnceUnderItsQualifiedNameHoweverItIsSpelled()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+    List<string> requests = ["historical/segments/cost", "historical.segments.co*", "historical.segments.cost"];
+
+    // Act
+    (int plainExit, string plainOutput) = RunLines(fixture.Root, requests, false);
+    (int namesExit, string namesOutput) = RunLines(fixture.Root, requests, false, names: true);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldBe("""
+      historical.segments.cost  2024 4.0, 2025 5.0
+      historical.segments.connectivity  2024 7.3, 2025 11.5
+
+      """.ReplaceLineEndings());
+    namesExit.ShouldBe(0);
+    namesOutput.ShouldBe("""
+      historical.segments.cost
+      historical.segments.connectivity
+
+      """.ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesUnmatchedWildcardReportsErrorAndExitsNonZero()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["missing.*"], false);
+
+    // Assert
+    exitCode.ShouldBe(1);
+    output.ShouldBe("missing.*  error: No lines matching 'missing.*'.\n".ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesNamesListsMatchingLineNamesInPlainAndJson()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int plainExit, string plainOutput) = RunLines(fixture.Root, ["historical.segments.c*"], false, names: true);
+    (int jsonExit, string jsonOutput) = RunLines(fixture.Root, ["historical.segments.c*"], true, names: true);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldBe("""
+      historical.segments.change
+      historical.segments.connectivity
+      historical.segments.cost
+
+      """.ReplaceLineEndings());
+    jsonExit.ShouldBe(0);
+    jsonOutput.Trim().ShouldBe(
+      """["historical.segments.change","historical.segments.connectivity","historical.segments.cost"]""");
+  }
+
+  [Fact]
+  public void LinesJsonIsCompactSingleLine()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["historical.segments.total"], true);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.TrimEnd().ShouldNotContain('\n');
+  }
+
+  [Fact]
+  public void ParsesLinesWithNamesFlag()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--lines", "historical.*", "--names"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.Lines);
+    options.Lines.ShouldBe(["historical.*"]);
+    options.Names.ShouldBeTrue();
+  }
+
+  [Fact]
+  public void RejectsNamesWithoutLines()
+  {
+    // Act & Assert
+    Should.Throw<ArgumentException>(() => CommandLineOptions.Parse(["books/spacex", "--list", "--names"]))
+      .Message.ShouldContain("--names");
+  }
+
+  private static (int ExitCode, string Output) RunCheck(string root, bool json, bool verbose = false)
+  {
+    return Run(root, HeadlessCommand.Check, null, json, verbose: verbose);
+  }
+
+  private static (int ExitCode, string Output) RunLines(
+    string root, List<string> lines, bool json, bool names = false)
+  {
+    return Run(root, HeadlessCommand.Lines, null, json, lines, names);
   }
 
   private static (int ExitCode, string Output) Run(
@@ -1326,14 +1679,18 @@ public class CommandLineTests
     HeadlessCommand command,
     ViewQuery? query,
     bool json,
-    List<string>? lines = null)
+    List<string>? lines = null,
+    bool names = false,
+    bool verbose = false,
+    List<string>? views = null)
   {
     TextWriter original = Console.Out;
     using var writer = new StringWriter();
     try
     {
       Console.SetOut(writer);
-      int exitCode = HeadlessRunner.Run(root, command, query, json, lines);
+      int exitCode = HeadlessRunner.Run(
+        root, command, query, json, lines, names: names, verbose: verbose, views: views);
       return (exitCode, writer.ToString());
     }
     finally
