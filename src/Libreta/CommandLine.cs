@@ -263,31 +263,23 @@ public class CommandLineOptions
   public static void PrintUsage(TextWriter writer)
   {
     writer.WriteLine("usage:");
-    writer.WriteLine("  libreta [<book-root>] [--port <n>] [--no-open]   (without --port, the first free port from " +
-      "5173)");
-    writer.WriteLine("  libreta [<book-root>] --cell <line> <column> [--no-open] [--json]   (the page at a cell, by " +
-      "qualified line name; --json prints its address and how many open pages selected it)");
+    writer.WriteLine("  libreta [<book-root>] [--port <n>] [--no-open]   (serve book; default first free port from 5173)");
+    writer.WriteLine("  libreta [<book-root>] --cell <line> <column> [--no-open] [--json]   (open page at cell)");
     writer.WriteLine("  libreta [<book-root>] --list [--json]");
     writer.WriteLine("  libreta [<book-root>] --view <view-id>... [--json]");
     writer.WriteLine("  libreta [<book-root>] --value <view-id> <line> <column> [--json]");
-    writer.WriteLine("  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (lines by qualified " +
-      "name or * wildcard, or every line)");
+    writer.WriteLine("  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (exact or * wildcard)");
     writer.WriteLine("  libreta [<book-root>] --check [--verbose] [--json]");
-    writer.WriteLine("  libreta [<book-root>] --export <file.html>   (the whole book as one self-contained page)");
-    writer.WriteLine("  libreta [<book-root>] --export <file.xlsx>   (the whole book as a workbook, a sheet per view)");
-    writer.WriteLine("  libreta [<book-root>] --set-regions <table.yaml> <regions.json>   (a fact table's source image " +
-      "and regions, measured by another tool)");
-    writer.WriteLine("  libreta [<book-root>] --show-regions <table.yaml> <folder>   (each region cut from its image " +
-      "and outlined, to read back against its value)");
-    writer.WriteLine("  libreta [<book-root>] --url   (the address of the server already running the book)");
-    writer.WriteLine("  libreta <book-root> <headless command> --at <revision>   (the book as a git revision left it, " +
-      $"read without checking it out; with {RevisionCommands})");
+    writer.WriteLine("  libreta [<book-root>] --export <file.html|file.xlsx>");
+    writer.WriteLine("  libreta [<book-root>] --set-regions <table.yaml> <regions.json>");
+    writer.WriteLine("  libreta [<book-root>] --show-regions <table.yaml> <folder>");
+    writer.WriteLine("  libreta [<book-root>] --url   (running server URL)");
+    writer.WriteLine("  libreta <book-root> <command> --at <rev>   (read from git revision; with " +
+      $"{RevisionCommands})");
     writer.WriteLine("  libreta --docs [<topic>]   (omit <topic> to list topics)");
     writer.WriteLine("  libreta --version");
     writer.WriteLine();
-    writer.WriteLine("without a book root, the one book up to three folders below the working folder");
-    writer.WriteLine("the server opens a browser tab, reuses one already serving the book, and stops with no tab open");
-    writer.WriteLine("--no-open leaves opening the page to the caller, as a tool linking to the book does");
+    writer.WriteLine("omit <book-root> to discover a single book up to 3 folders below cwd.");
   }
 
   private const string AllCommands =

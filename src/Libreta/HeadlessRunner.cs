@@ -100,7 +100,7 @@ public static class HeadlessRunner
     ViewCatalog catalog = CatalogLoader.Load(book, 1);
     if (json)
     {
-      Console.WriteLine(JsonSerializer.Serialize(catalog.Views, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(catalog.Views, PayloadJson.TerminalOptions));
       return 0;
     }
     foreach (ViewCatalogEntry entry in catalog.Views)
@@ -531,7 +531,7 @@ public static class HeadlessRunner
     {
       // An unresolved cell still prints, since its inputs show which one is missing.
       ValuePayload payload = ValuePayloadBuilder.Build(view, engine, query.ViewId, cell);
-      Console.WriteLine(JsonSerializer.Serialize(payload, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(payload, PayloadJson.TerminalOptions));
       return unresolved ? 1 : 0;
     }
     if (unresolved)
@@ -558,10 +558,29 @@ public static class HeadlessRunner
   {
     if (!catalog.Views.Any(entry => entry.Id == id))
     {
-      throw new InvalidDataException(
-        $"Unknown view '{id}'. Available: {string.Join(", ", catalog.Views.Select(entry => entry.Id))}");
+      List<string> suggestions = SuggestViews(catalog, id);
+      string hint = suggestions.Count > 0
+        ? $" Did you mean: {string.Join(", ", suggestions)}?"
+        : "";
+      throw new InvalidDataException($"Unknown view '{id}'.{hint} Run 'libreta --list' to list all views.");
     }
     return book.Views[id];
+  }
+
+  private static List<string> SuggestViews(ViewCatalog catalog, string requested)
+  {
+    string normalized = requested.Replace('.', '/').Replace('_', '-');
+    return catalog.Views
+      .Select(entry => entry.Id)
+      .Where(candidate =>
+        candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase) ||
+        candidate.EndsWith($"/{normalized}", StringComparison.OrdinalIgnoreCase) ||
+        candidate.Contains(normalized, StringComparison.OrdinalIgnoreCase) ||
+        normalized.Contains(candidate, StringComparison.OrdinalIgnoreCase))
+      .OrderByDescending(candidate => candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase))
+      .ThenByDescending(candidate => candidate.EndsWith($"/{normalized}", StringComparison.OrdinalIgnoreCase))
+      .Take(5)
+      .ToList();
   }
 
   private static void WriteTable(View view, ViewPayload payload)

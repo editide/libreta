@@ -19,11 +19,6 @@ public static class PayloadJson
   {
     Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
   };
-
-  public static readonly JsonSerializerOptions IndentedTerminalOptions = new JsonSerializerOptions(TerminalOptions)
-  {
-    WriteIndented = true
-  };
 }
 
 /// <summary>One piece of a written-out calculation. Column addresses a cell; Label and ColumnLabel name it.</summary>

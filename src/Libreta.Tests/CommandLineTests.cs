@@ -1058,6 +1058,41 @@ public class CommandLineTests
   }
 
   [Fact]
+  public void UnknownViewSuggestsNormalizedMatchAndPointsToList()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    InvalidDataException dotMatch = Should.Throw<InvalidDataException>(() =>
+      Run(fixture.Root, HeadlessCommand.View, new ViewQuery("cost_review"), false));
+    InvalidDataException unmatched = Should.Throw<InvalidDataException>(() =>
+      Run(fixture.Root, HeadlessCommand.View, new ViewQuery("nowhere"), false));
+
+    // Assert
+    dotMatch.Message.ShouldBe("Unknown view 'cost_review'. Did you mean: cost-review? Run 'libreta --list' to list all views.");
+    unmatched.Message.ShouldBe("Unknown view 'nowhere'. Run 'libreta --list' to list all views.");
+  }
+
+  [Fact]
+  public void ListAndValueJsonAreCompactSingleLine()
+  {
+    // Arrange
+    using ReviewBookFixture fixture = new();
+
+    // Act
+    (int listExit, string listJson) = Run(fixture.Root, HeadlessCommand.List, null, true);
+    (int valueExit, string valueJson) = Run(
+      fixture.Root, HeadlessCommand.Value, new ViewQuery("cost-review", "result", "2024"), true);
+
+    // Assert
+    listExit.ShouldBe(0);
+    listJson.TrimEnd().ShouldNotContain('\n');
+    valueExit.ShouldBe(0);
+    valueJson.TrimEnd().ShouldNotContain('\n');
+  }
+
+  [Fact]
   public void ViewJsonReturnsACompactRenderedTableAndSkipsAnInvalidUnusedConditionalInput()
   {
     // Arrange
@@ -1205,7 +1240,7 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(0);
-    output.ShouldContain("\"value\": \"41\"");
+    output.ShouldContain("\"value\":\"41\"");
   }
 
   [Fact]
