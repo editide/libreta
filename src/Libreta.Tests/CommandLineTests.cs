@@ -1070,8 +1070,9 @@ public class CommandLineTests
       Run(fixture.Root, HeadlessCommand.View, new ViewQuery("nowhere"), false));
 
     // Assert
-    dotMatch.Message.ShouldBe("Unknown view 'cost_review'. Did you mean: cost-review? Run 'libreta --list' to list all views.");
-    unmatched.Message.ShouldBe("Unknown view 'nowhere'. Run 'libreta --list' to list all views.");
+    dotMatch.Message.ShouldBe(
+      "Unknown view 'cost_review'. Did you mean: cost-review? Run with --list to list all views.");
+    unmatched.Message.ShouldBe("Unknown view 'nowhere'. Run with --list to list all views.");
   }
 
   [Fact]
@@ -1544,6 +1545,32 @@ public class CommandLineTests
       historical.segments.change  2025 5.2
       historical.segments.connectivity  2024 7.3, 2025 11.5
       historical.segments.cost  2024 4.0, 2025 5.0
+
+      """.ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesReadALineOnceUnderItsQualifiedNameHoweverItIsSpelled()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+    List<string> requests = ["historical/segments/cost", "historical.segments.co*", "historical.segments.cost"];
+
+    // Act
+    (int plainExit, string plainOutput) = RunLines(fixture.Root, requests, false);
+    (int namesExit, string namesOutput) = RunLines(fixture.Root, requests, false, names: true);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldBe("""
+      historical.segments.cost  2024 4.0, 2025 5.0
+      historical.segments.connectivity  2024 7.3, 2025 11.5
+
+      """.ReplaceLineEndings());
+    namesExit.ShouldBe(0);
+    namesOutput.ShouldBe("""
+      historical.segments.cost
+      historical.segments.connectivity
 
       """.ReplaceLineEndings());
   }

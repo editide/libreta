@@ -209,9 +209,14 @@ public static class HeadlessRunner
           }
         }
       }
-      else if (seen.Add(request))
+      else
       {
-        resolved.Add((request, null));
+        // An unknown name stays as typed, so its error names what was asked.
+        string name = book.Resolve(request, "") ?? request;
+        if (seen.Add(name))
+        {
+          resolved.Add((name, null));
+        }
       }
     }
     return resolved;
@@ -320,9 +325,8 @@ public static class HeadlessRunner
           engine.ValidateCell(coordinate);
         }
         List<Check> checks = book.Checks.Where(check => check.Scope == view.Scope).ToList();
-        List<CheckPayload> checkPayloads = PayloadBuilder.BuildChecks(view, engine, checks)
-          .Select(check => check with { Expression = null })
-          .ToList();
+        List<CheckPayload> checkPayloads =
+          ViewTablePayloadBuilder.WithoutExpressions(PayloadBuilder.BuildChecks(view, engine, checks));
         checkedViews.Add(new CheckedView(entry.Id, entry.Title, null, checkPayloads, missing));
       }
       catch (Exception exception)
@@ -339,9 +343,8 @@ public static class HeadlessRunner
       try
       {
         View view = View.ForCheckScope(book, book.FoldersByScope[orphaned.Key]);
-        List<CheckPayload> checks = PayloadBuilder.BuildChecks(view, new Engine(view), orphaned)
-          .Select(check => check with { Expression = null })
-          .ToList();
+        List<CheckPayload> checks =
+          ViewTablePayloadBuilder.WithoutExpressions(PayloadBuilder.BuildChecks(view, new Engine(view), orphaned));
         checkedViews.Add(new CheckedView(id, id, null, checks, new List<string>()));
       }
       catch (Exception exception)
@@ -562,7 +565,7 @@ public static class HeadlessRunner
       string hint = suggestions.Count > 0
         ? $" Did you mean: {string.Join(", ", suggestions)}?"
         : "";
-      throw new InvalidDataException($"Unknown view '{id}'.{hint} Run 'libreta --list' to list all views.");
+      throw new InvalidDataException($"Unknown view '{id}'.{hint} Run with --list to list all views.");
     }
     return book.Views[id];
   }
@@ -659,17 +662,20 @@ public static class ViewTablePayloadBuilder
       .Select(column => new ViewTableColumnPayload(column.Name, column.Label))
       .ToList();
     List<ViewTableRowPayload> rows = payload.Rows.Select(row => Row(row, columns)).ToList();
-    List<CheckPayload> checks = payload.Checks
-      .Select(check => check with { Expression = null })
-      .ToList();
     return new ViewTablePayload(
       id,
       payload.Title,
       Present(payload.Subtitle),
       columns,
       rows,
-      checks,
+      WithoutExpressions(payload.Checks),
       payload.Sensitivities);
+  }
+
+  /// <summary>Drops the formula graph the page draws a check with; the terminal prints only the result.</summary>
+  public static List<CheckPayload> WithoutExpressions(IEnumerable<CheckPayload> checks)
+  {
+    return checks.Select(check => check with { Expression = null }).ToList();
   }
 
   private static ViewTableRowPayload Row(RowPayload row, List<ViewTableColumnPayload> columns)
