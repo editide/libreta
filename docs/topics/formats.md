@@ -54,9 +54,9 @@ formats:
 
 | Property | Purpose |
 | --- | --- |
-| `units` | Fallback unit when a fact, formula, or override omits `units`. |
+| `units` | Fallback unit when a fact, formula, or override omits `units`; without it, such a value is a plain number formatted by `defaults`. |
 | `dash` | Display text for CSV dashes (`-`/`–`/`—`) and `missing: zero` cells. |
-| `zero` | Display text for calculated or hardcoded-override exact zeros (sourced `0` facts are unaffected). |
+| `zero` | Display text for calculated or hardcoded-override exact zeros (sourced `0` facts are unaffected, since a printed `0` can mean an amount that rounds to zero). |
 | `unresolved` | Display text for unresolved cells. |
 
 ## Lookup and merging
@@ -65,4 +65,6 @@ formats:
 - Each property in a custom unit merges independently across files (e.g. a book can override only `decimals: 1` on `millions`).
 - A named-unit property beats `defaults` from any folder, however near.
 - **Gotcha:** defining a built-in unit name (e.g. `percent`) in any `formats.yaml` replaces the built-in definition completely rather than merging with it; redefining `percent` without `suffix: "%"` drops `%`.
+- A file's `defaults` apply to the built-in units it leaves alone.
+- Prefer adding a new unit at the root over redefining one locally, so two tables never spell the same unit differently.
 - Comparison views format all cells using the comparison view's folder, so a comps folder can rescale `millions` without altering child books.

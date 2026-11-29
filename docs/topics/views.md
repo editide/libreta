@@ -44,11 +44,18 @@ rows:
 | --- | --- |
 | `line` | Local or qualified line name. Resolves in the view folder, then ancestor folders; qualified names resolve from the book root. |
 | `label` | Display label override. A row with `label` and no `line` is a section header. |
-| `style` | Semantic role: `subtotal`, `total`, or `supplemental` (anything else renders as an ordinary row). |
-| `sign` | Presentation-only override (`additive` or `contra`); does not alter stored values or formulas. |
+| `style` | Semantic role, never an appearance: `subtotal`, `total`, or `supplemental` (anything else renders as an ordinary row). |
+| `sign` | Presentation-only override (`additive` or `contra`); does not alter stored values or formulas. Depreciation, say, is `contra` above EBIT and `additive` in a cash-flow bridge. |
 | `indent` | Integer indentation level. |
 | `space` | Spacer row role (e.g. `compact`). |
 
+| Role | Use it for |
+| --- | --- |
+| `subtotal` | A line that sums the lines above it, such as gross profit or operating income. |
+| `total` | A final figure, such as net income, total assets, or value per share. |
+| `supplemental` | A measure read alongside the line above it, such as a margin or a growth rate. It does not mean calculated; an analytical section of formulas uses ordinary rows. |
+
+- A column's mapping form takes the same roles; a column `note` stays attached to it when the view is transposed, and a transposed view applies each row's role to its column.
 - Label fallback order: `view.yaml` `label` -> fact/formula `label` -> snake_case converted to sentence case.
 - Scope periods collect CSV headers first, then extra non-calculated columns from `view.yaml`; a scope with none inherits from its nearest ancestor within the same book.
 
@@ -80,10 +87,11 @@ columns:
 - Each column requires both `line` and `column` (periods are never inferred); `label`, `style`, `sign`, and `note` are optional.
 - Row options: `label`, `style`, `indent`.
 - A metric missing from one child book resolves as unresolved for that row.
+- A `scope:` folder is found from the view outward, as a short line reference is, and its name is the row label unless the row sets one; the summary is an ordinary line, inspectable and addressable by `--value`.
 
 ## Navigation (`book.yaml`)
 
-`navigation` in `book.yaml` defines the ordered sidebar tree and determines which view presents a line first.
+`navigation` in `book.yaml` defines the ordered sidebar tree and determines which view presents a line first, in the page and in both exports.
 
 ```yaml
 navigation:
@@ -98,4 +106,7 @@ navigation:
 - Every discovered view in the book must appear exactly once.
 - `- parent-view: [child-view, ...]` nests child views under a parent view.
 - `- heading: <name>` with `children: [...]` (non-empty) groups views without being a folder or view; headings nest and sibling headings must have distinct names.
+- A heading mapping holds exactly `heading` and `children`; `- heading: [...]` is instead a parent view whose id is `heading`.
+- A heading inside a parent view's children may hold only views nested beneath that parent; a heading owns no lines and changes no references.
+- A folder without `view.yaml` over views shows as a sidebar label named after it, unless a heading groups those views.
 - `- book: <id>` inserts an included child book's navigation subtree.

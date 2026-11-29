@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Shouldly;
 using Xunit;
 
@@ -449,6 +450,22 @@ public class CommandLineTests
     string output = writer.ToString();
     output.ShouldContain(expectedHeading);
     output.ShouldContain(expectedSection);
+  }
+
+  [Fact]
+  public void TheIndexListsEveryTopicAndNothingElse()
+  {
+    // Arrange
+    using var writer = new StringWriter();
+
+    // Act
+    Documentation.Write(DocumentationTopic.Index, writer);
+
+    // Assert
+    List<string> listed = Regex.Matches(writer.ToString(), @"^- `([a-z]+)`", RegexOptions.Multiline)
+      .Select(match => match.Groups[1].Value)
+      .ToList();
+    listed.ShouldBe(Documentation.Topics.Select(topic => topic.Name));
   }
 
   [Fact]

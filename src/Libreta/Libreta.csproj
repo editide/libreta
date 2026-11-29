@@ -29,7 +29,7 @@
 
   <ItemGroup>
     <Content Update="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Docs/*.md" LogicalName="Libreta.Docs.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../docs/topics/*.md" LogicalName="Libreta.Docs.%(Filename)%(Extension)" />
     <EmbeddedResource Include="formats.yaml" LogicalName="Libreta.formats.yaml" />
   </ItemGroup>
 

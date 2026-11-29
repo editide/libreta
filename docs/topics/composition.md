@@ -37,7 +37,7 @@ navigation:
 
 - Folders without `view.yaml` can still hold shared facts, formulas, checks, and sensitivities.
 - Unit inheritance: fact (`line_items` -> table `defaults` -> `book.yaml`), formula (`units` -> `book.yaml`).
-- Nested `book.yaml` folders are ignored unless explicitly listed under `books:`.
+- Nested `book.yaml` folders are ignored unless explicitly listed under `books:`, so a malformed excluded book cannot break its parent.
 - Included child books start a fresh inheritance chain; parent defaults never flow into them.
 
 ## Including child books
@@ -52,6 +52,8 @@ formulas:
     formula: nvidia::historical.income_statement.revenue + amd::historical.income_statement.revenue
 ```
 
+- Including a child loads its facts, formulas, checks, sensitivities, views, and source metadata.
+- A child uses its own local references internally, so it computes the same standalone and composed.
 - Nested child books chain `::` (`parent::child::scope.line`).
 - Child view ids are prefixed with `<id>/` (e.g. `nvidia/historical/income-statement`).
 - Placing `- book: <id>` in `navigation` inserts the child's sidebar subtree; omitting it keeps the child's data available without showing it in the sidebar.
@@ -67,4 +69,5 @@ formulas:
     units: percent
 ```
 
-- Allowed only inside `sum`, `min`, `max`, `average`, and `median`.
+- Expands to one reference per included book, in inclusion order, so a statistic stays right as the set grows.
+- Allowed only inside `sum`, `min`, `max`, `average`, and `median`, since every other position needs one value.

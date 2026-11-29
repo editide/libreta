@@ -18,7 +18,7 @@ Before killing processes or deleting `bin/`, check for an instance the user is a
 Start a server only when the user asks to review something, since starting one opens a tab in their browser.
 Launching a book that is already served reuses that server, and `--url` prints its address without opening anything.
 
-[docs/running.md](docs/running.md) covers book discovery, ports, reloading and the headless commands.
+[docs/topics/cli.md](docs/topics/cli.md) covers book discovery, ports, reloading and the headless commands.
 
 ## Vocabulary
 
@@ -35,14 +35,14 @@ Use these five terms precisely.
 
 A view folder holds `facts/` (what the source printed), `formulas.yaml` (everything derived), `checks.yaml` (assertions against figures the source prints), and `view.yaml` (presentation only).
 
-[docs/format.md](docs/format.md) is the full reference, including discovery and child books.
-Read it before adding or restructuring book files.
+[docs/topics/](docs/topics/index.md) is the full reference, one topic per file, as `libreta --docs` prints it.
+Read the topics you need before adding or restructuring book files.
 
 ## The sign invariant
 
 `printed: negated` describes **the source**; `sign: contra` describes **the line**.
 **Facts, formulas and checks all work in natural direction**; only the rendered cell is negated.
-Getting this wrong corrupts data, not just display; see [docs/format.md](docs/format.md#the-two-sign-conventions).
+Getting this wrong corrupts data, not just display; see [docs/topics/facts.md](docs/topics/facts.md#the-two-sign-conventions).
 
 ## Code
 

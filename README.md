@@ -153,15 +153,13 @@ rows:
   - line: gross_margin
 ```
 
-`style` names what a row is, `subtotal`, `total` or `supplemental`, and Libreta decides how it looks; see [Presentation](docs/format.md#presentation).
-Libreta has built-in formats for common units such as `percent` and `dollars`; a `formats.yaml` at or above a book adds or redefines units, see [Formats](docs/format.md#formats).
+`style` names what a row is, `subtotal`, `total` or `supplemental`, and Libreta decides how it looks; see [Views](docs/topics/views.md).
+Libreta has built-in formats for common units such as `percent` and `dollars`; a `formats.yaml` at or above a book adds or redefines units, see [Formats](docs/topics/formats.md).
 
 ## Documentation
 
-- [Book format](docs/format.md): facts, formulas, checks, views, signs, formats and composition.
-- [Running Libreta](docs/running.md): the server, headless commands, checks and export.
-
-A concise, topic-based reference is also built in: `libreta --docs` lists all topics, and `libreta --docs <topic>` prints one.
+The reference is [docs/topics](docs/topics/index.md), one file per topic: facts, formulas, views, checks, formats, composition, sensitivities, source regions, the command line, and export.
+It is built in too: `libreta --docs` lists the topics, and `libreta --docs <topic>` prints one.
 
 These are more for agents to consume than for humans to learn.
 

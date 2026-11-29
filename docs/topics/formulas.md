@@ -1,6 +1,8 @@
 # Formulas
 
 Derived lines, calculated columns, and cell overrides live in `formulas.yaml` inside any folder.
+Nothing in `formulas.yaml` restates a value the source printed.
+The engine knows no accounting: EBITDA or free cash flow is a formula in a book, never a built-in.
 
 ## Line formulas
 
@@ -23,7 +25,7 @@ formulas:
 | `label` | Optional display name; fallback turns snake_case into sentence case (`ebitda` -> `Ebitda`, so set `label` for acronyms). |
 | `units` | Optional; falls back to `book.yaml` `units`. |
 | `note` | Optional methodology note shown for the line and its cells. |
-| `cell_notes` | Optional map of column -> cell-specific note. |
+| `cell_notes` | Optional map of column -> cell-specific note. Cell overrides and calculated columns show only their own note. |
 | `flat` | Set `true` if a column-pinned formula is intentionally repeated across every period (silences `--check` repeated-line warning). |
 
 ## References and scoping
@@ -37,7 +39,7 @@ formulas:
 
 ## Single values
 
-- A figure that holds once rather than per period belongs in a single-column (`Value`) folder.
+- A figure that holds once rather than per period belongs in a single-column (`Value`) folder; facts get there with a `Value` CSV header.
 - A formula-only folder with no ancestor periods gets `Value` automatically; beneath a period folder, set `columns: [Value]` in its `view.yaml`.
 
 ## Operators, functions, dates, and text
@@ -45,12 +47,13 @@ formulas:
 - Arithmetic: `+`, `-`, `*`, `/`, `^` (right-associative, binds tighter than unary `-`), parentheses.
 - **YAML gotcha:** omit the space after a leading unary minus (`formula: -purchases + maturities`), because `- ` starts a YAML sequence.
 - Comparisons: `<`, `<=`, `>`, `>=`, `==`, `!=`.
-- `if(cond, when_true, when_false)` evaluates only the chosen branch.
-- Aggregates: `sum`, `min`, `max`, `average`, `median` accept comma-separated expressions and inclusive ranges (`sum(fcf["2026E":"2030E"])` in the referenced line's scope period order).
-- Dates are day counts: `date - date` -> days; `date +/- days` -> date; `min`/`max`/comparisons of dates; `eomonth(date, months)` -> month-end date.
-  Date formulas must declare `units: date` (or another format with `date:`); all other date operations are errors.
+- `if(cond, when_true, when_false)` evaluates only the chosen branch, so an unresolved unused branch leaves the result resolved.
+- Aggregates: `sum`, `min`, `max`, `average`, `median` accept comma-separated expressions and inclusive ranges (`sum(fcf["2026E":"2030E"])` in the referenced line's scope period order); `median` of an even count averages the middle two.
+- Dates are day counts: `date - date` -> days; `date +/- days` -> date; `min`/`max`/comparisons of dates; `eomonth(date, months)` -> month-end date, truncated to whole months as in Excel, so a year-end steps by `eomonth(prior(period_end), 12)` without drifting.
+  Date formulas must declare `units: date` (or another format with `date:`), and a line holding numbers must not; all other date operations are errors naming the cell.
 - Text lines (`text: true` units) cannot be read by formulas or checks; calculated columns leave them empty.
-- Missing inputs yield unresolved (never `0`); calculations use IEEE 754 double precision.
+- Missing inputs yield unresolved (never `0`); invalid references and circular dependencies are errors.
+- Calculations use IEEE 754 double precision, and display rounding never changes a result.
 
 ## Calculated columns (`column_formulas`)
 
@@ -69,7 +72,9 @@ column_formulas:
 
 - Keys: `formula` (required), `label`, `units` (if omitted, each cell keeps its line's units), `note`, `applies_to` (`all` default, or `facts`).
 - `applies_to: facts` applies the column formula only to fact lines so formula lines evaluate their own formula in that column (e.g. LTM margins divide LTM profit by LTM revenue).
-- A column formula may share a name with a CSV period header; sourced cells win and the formula fills only empty cells.
+- Another folder reading such a line in a column of the same name gets the bridged value: `results.revenue` fills an `LTM` column without naming `["LTM"]`.
+- A column formula may share a name with a CSV period header; sourced cells win and the formula fills only empty cells, so `Monthly` and `Annual` columns can each derive from the other.
+- A scoped `self`, as in `formula: ltm.self["LTM_2026"]`, carries a sub-folder's figures onto a statement; lines the sub-folder lacks stay unresolved.
 - Avoid giving a parent's `column_formulas` the same name as a sub-folder's period column, since sub-folders inherit parent `column_formulas`.
 
 ## Cell overrides (`cell_overrides`)
@@ -92,6 +97,8 @@ cell_overrides:
 - Each cell override uses at most one of `value` (numeric fact with no source), `formula`, or `blank: true`.
 - `units` and `note` are optional (`units` alone changes only the cell's format).
 - For a date line's first stepped period, use `formula` (e.g. `eomonth(...)`), since `value` is always numeric.
+- A `value` resolves as a fact with no source document, and the inspector says so.
+- Metadata resolves per cell, so a factual row can hold a calculated cell with different units and no source or contra sign.
 
 ## Cell resolution order
 

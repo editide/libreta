@@ -12,9 +12,19 @@ Use one headless command per invocation; `--help`, `--version`, and `--docs` nee
 | `libreta [<root>] --url` | Print URL of an already-running server for this book without opening a tab. |
 | `libreta [<root>] --cell <line> <col> [--no-open] [--json]` | Open/focus the first view presenting `<line>` at `<col>` (qualified line name). `--json` prints `{"url":"...","pages":N}`. |
 
+- The server opens a browser tab and prints its address, for sessions with no browser such as SSH.
+- Editing a book file recalculates its views in place; a book that fails to load shows the error in the page instead of stopping the server.
+- It stops about ten seconds after its last tab closes, long enough for a reload to reconnect, and runs until a first tab connects; `Ctrl+C` stops it any time.
+  Started with `--no-open`, it stops ten seconds later if no page connects.
+- An explicit `--port` also exits if the book is already served on another port.
+- `--cell` on a line no view presents opens a page of its own, above the lines its formula reads.
+  With a page already open, that page selects the cell instead of a new tab opening; a page in a background tab cannot bring itself forward, and one in a frame selects without taking focus.
+- Narrower than about 830 pixels, the view list opens over the table and the inspector docks below it; on a narrow touch screen the inspector fills the window, and back returns to the table.
+
 ## Headless read & check commands
 
 Add `--at <git-rev>` to any of `--list`, `--view`, `--value`, `--lines`, `--check`, or `--export` to read the book from git without touching the working tree.
+A book since moved or deleted still reads at the path it had, errors name files as the working tree would, and formats inherit from the `formats.yaml` files the revision had.
 
 | Command | Output & behavior |
 | --- | --- |
