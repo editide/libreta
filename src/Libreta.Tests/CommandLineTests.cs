@@ -368,8 +368,16 @@ public class CommandLineTests
 
   [Theory]
   [InlineData("--docs", DocumentationTopic.Index)]
-  [InlineData("--docs format", DocumentationTopic.Format)]
-  [InlineData("--docs running", DocumentationTopic.Running)]
+  [InlineData("--docs facts", DocumentationTopic.Facts)]
+  [InlineData("--docs formulas", DocumentationTopic.Formulas)]
+  [InlineData("--docs views", DocumentationTopic.Views)]
+  [InlineData("--docs checks", DocumentationTopic.Checks)]
+  [InlineData("--docs formats", DocumentationTopic.Formats)]
+  [InlineData("--docs composition", DocumentationTopic.Composition)]
+  [InlineData("--docs sensitivities", DocumentationTopic.Sensitivities)]
+  [InlineData("--docs regions", DocumentationTopic.Regions)]
+  [InlineData("--docs cli", DocumentationTopic.Cli)]
+  [InlineData("--docs export", DocumentationTopic.Export)]
   public void ParsesDocumentationCommands(string commandLine, DocumentationTopic topic)
   {
     // Arrange
@@ -400,6 +408,8 @@ public class CommandLineTests
 
   [Theory]
   [InlineData("--docs unknown")]
+  [InlineData("--docs format")]
+  [InlineData("--docs running")]
   [InlineData("books/spacex --docs")]
   [InlineData("--docs --check")]
   [InlineData("--docs --json")]
@@ -413,8 +423,17 @@ public class CommandLineTests
   }
 
   [Theory]
-  [InlineData(DocumentationTopic.Format, "# Book format", "## Project structure")]
-  [InlineData(DocumentationTopic.Running, "# Running Libreta", "## Preview a book")]
+  [InlineData(DocumentationTopic.Index, "# Libreta documentation", "facts")]
+  [InlineData(DocumentationTopic.Facts, "# Facts", "## The two sign conventions")]
+  [InlineData(DocumentationTopic.Formulas, "# Formulas", "## Cell resolution order")]
+  [InlineData(DocumentationTopic.Views, "# Views", "## Cross-book comparison views")]
+  [InlineData(DocumentationTopic.Checks, "# Checks", "## Running `--check`")]
+  [InlineData(DocumentationTopic.Formats, "# Formats", "## Built-in units")]
+  [InlineData(DocumentationTopic.Composition, "# Book Layout & Composition", "## Wildcard `books::`")]
+  [InlineData(DocumentationTopic.Sensitivities, "# Sensitivities", "## `sensitivities.yaml`")]
+  [InlineData(DocumentationTopic.Regions, "# Source Images & Regions", "## Recording regions (`--set-regions`)")]
+  [InlineData(DocumentationTopic.Cli, "# CLI & Headless Commands", "## `--json` payload summary")]
+  [InlineData(DocumentationTopic.Export, "# Export", "## Excel workbook (`.xlsx`)")]
   public void PrintsPackagedDocumentation(
     DocumentationTopic topic,
     string expectedHeading,
@@ -1305,10 +1324,115 @@ public class CommandLineTests
     // Assert
     exitCode.ShouldBe(1);
     output.ShouldBe("""
-      historical.segments.total    2024 9.3, 2025 14.5
+      historical.segments.total  2024 9.3, 2025 14.5
       historical.segments.missing  error: Unknown line 'historical.segments.missing'.
 
       """.ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesPlainOutputOmitsUnresolvedColumns()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["historical.segments.change"], false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldBe("historical.segments.change  2025 5.2\n".ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesWildcardFiltersMatchingLinesAndDeduplicates()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(
+      fixture.Root, ["historical.segments.c*", "*cost"], false);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.ShouldBe("""
+      historical.segments.change  2025 5.2
+      historical.segments.connectivity  2024 7.3, 2025 11.5
+      historical.segments.cost  2024 4.0, 2025 5.0
+
+      """.ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesUnmatchedWildcardReportsErrorAndExitsNonZero()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["missing.*"], false);
+
+    // Assert
+    exitCode.ShouldBe(1);
+    output.ShouldBe("missing.*  error: No lines matching 'missing.*'.\n".ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void LinesNamesListsMatchingLineNamesInPlainAndJson()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int plainExit, string plainOutput) = RunLines(fixture.Root, ["historical.segments.c*"], false, names: true);
+    (int jsonExit, string jsonOutput) = RunLines(fixture.Root, ["historical.segments.c*"], true, names: true);
+
+    // Assert
+    plainExit.ShouldBe(0);
+    plainOutput.ShouldBe("""
+      historical.segments.change
+      historical.segments.connectivity
+      historical.segments.cost
+
+      """.ReplaceLineEndings());
+    jsonExit.ShouldBe(0);
+    jsonOutput.Trim().ShouldBe(
+      """["historical.segments.change","historical.segments.connectivity","historical.segments.cost"]""");
+  }
+
+  [Fact]
+  public void LinesJsonIsCompactSingleLine()
+  {
+    // Arrange
+    using LinesBookFixture fixture = new();
+
+    // Act
+    (int exitCode, string output) = RunLines(fixture.Root, ["historical.segments.total"], true);
+
+    // Assert
+    exitCode.ShouldBe(0);
+    output.TrimEnd().ShouldNotContain('\n');
+  }
+
+  [Fact]
+  public void ParsesLinesWithNamesFlag()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--lines", "historical.*", "--names"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.Lines);
+    options.Lines.ShouldBe(["historical.*"]);
+    options.Names.ShouldBeTrue();
+  }
+
+  [Fact]
+  public void RejectsNamesWithoutLines()
+  {
+    // Act & Assert
+    Should.Throw<ArgumentException>(() => CommandLineOptions.Parse(["books/spacex", "--list", "--names"]))
+      .Message.ShouldContain("--names");
   }
 
   private static (int ExitCode, string Output) RunCheck(string root, bool json)
@@ -1316,9 +1440,10 @@ public class CommandLineTests
     return Run(root, HeadlessCommand.Check, null, json);
   }
 
-  private static (int ExitCode, string Output) RunLines(string root, List<string> lines, bool json)
+  private static (int ExitCode, string Output) RunLines(
+    string root, List<string> lines, bool json, bool names = false)
   {
-    return Run(root, HeadlessCommand.Lines, null, json, lines);
+    return Run(root, HeadlessCommand.Lines, null, json, lines, names);
   }
 
   private static (int ExitCode, string Output) Run(
@@ -1326,14 +1451,15 @@ public class CommandLineTests
     HeadlessCommand command,
     ViewQuery? query,
     bool json,
-    List<string>? lines = null)
+    List<string>? lines = null,
+    bool names = false)
   {
     TextWriter original = Console.Out;
     using var writer = new StringWriter();
     try
     {
       Console.SetOut(writer);
-      int exitCode = HeadlessRunner.Run(root, command, query, json, lines);
+      int exitCode = HeadlessRunner.Run(root, command, query, json, lines, names: names);
       return (exitCode, writer.ToString());
     }
     finally

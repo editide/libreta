@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Libreta;
 
@@ -13,21 +14,21 @@ public static class HeadlessRunner
       HeadlessCommand.Export => RunExport(root, options.Output!, options.At, interfaceFolder),
       HeadlessCommand.SetRegions => RunSetRegions(root, options.RegionsTable!, options.RegionsFile!),
       HeadlessCommand.ShowRegions => RunShowRegions(root, options.RegionsTable!, options.Output!),
-      HeadlessCommand command => Run(root, command, options.Query, options.Json, options.Lines, options.At),
+      HeadlessCommand command => Run(root, command, options.Query, options.Json, options.Lines, options.At, options.Names),
       _ => throw new ArgumentOutOfRangeException(nameof(options), options.Command, "not a headless command")
     };
   }
 
   /// <param name="at">The revision to read the book as, rather than the working tree.</param>
   public static int Run(string root, HeadlessCommand command, ViewQuery? query, bool json,
-    IReadOnlyList<string>? lines = null, string? at = null)
+    IReadOnlyList<string>? lines = null, string? at = null, bool names = false)
   {
     using GitFiles? commit = at is null ? null : GitFiles.Open(root, at);
     Book book = Book.Load(root, commit);
     return command switch
     {
       HeadlessCommand.List => RunList(book, json),
-      HeadlessCommand.Lines => RunLines(book, lines!, json),
+      HeadlessCommand.Lines => RunLines(book, lines!, json, names),
       HeadlessCommand.Check => RunCheck(book, json),
       HeadlessCommand.View or HeadlessCommand.Value => RunView(book, query!, json),
       _ => throw new ArgumentOutOfRangeException(nameof(command), command, "not a console command")
@@ -106,31 +107,128 @@ public static class HeadlessRunner
   }
 
   /// <summary>Loads the book once for every line, so a caller reading many pays one start, and reads every line in the
-  /// book when no name is given. Exits non-zero only when a name is unknown or fails to evaluate; a cell with no value
-  /// is marked, not a failure.</summary>
-  private static int RunLines(Book book, IReadOnlyList<string> names, bool json)
+  /// book when no name is given. Exits non-zero only when a name is unknown, a wildcard matches nothing, or a line
+  /// fails to evaluate; a cell with no value is marked, not a failure.</summary>
+  private static int RunLines(Book book, IReadOnlyList<string> requests, bool json, bool namesOnly)
   {
+    List<(string Name, string? Error)> resolved = ResolveLineRequests(book, requests);
+    if (namesOnly)
+    {
+      return RunLineNames(book, resolved, json);
+    }
     var views = new Dictionary<string, (View View, Engine Engine)>();
-    IEnumerable<string> asked = names.Count > 0
-      ? names
-      : book.Facts.Keys.Concat(book.Formulas.Keys).Distinct().Order(StringComparer.Ordinal);
-    List<LinePayload> lines = asked.Select(name => ReadLine(book, views, name)).ToList();
+    List<LinePayload> lines = resolved
+      .Select(entry => entry.Error is not null
+        ? new LinePayload { Name = entry.Name, Error = entry.Error }
+        : ReadLine(book, views, entry.Name))
+      .ToList();
     if (json)
     {
-      Console.WriteLine(JsonSerializer.Serialize(lines, PayloadJson.IndentedTerminalOptions));
+      Console.WriteLine(JsonSerializer.Serialize(lines, PayloadJson.TerminalOptions));
     }
     else
     {
-      int width = lines.Select(line => line.Name.Length).DefaultIfEmpty().Max();
       foreach (LinePayload line in lines)
       {
-        string values = line.Error is not null
-          ? $"error: {line.Error}"
-          : string.Join(", ", line.Columns!.Zip(line.Display!, (column, display) => $"{column} {display}"));
-        Console.WriteLine($"{line.Name.PadRight(width)}  {values}");
+        if (line.Error is not null)
+        {
+          Console.WriteLine($"{line.Name}  error: {line.Error}");
+          continue;
+        }
+        string values = string.Join(", ", PopulatedValues(line));
+        Console.WriteLine(values.Length > 0 ? $"{line.Name}  {values}" : line.Name);
       }
     }
     return lines.Any(line => line.Error is not null) ? 1 : 0;
+  }
+
+  private static int RunLineNames(Book book, List<(string Name, string? Error)> resolved, bool json)
+  {
+    var names = new List<string>();
+    bool failed = false;
+    foreach ((string name, string? error) in resolved)
+    {
+      if (error is not null)
+      {
+        Console.Error.WriteLine(error);
+        failed = true;
+        continue;
+      }
+      string? canonical = book.Resolve(name, "");
+      if (canonical is null)
+      {
+        Console.Error.WriteLine($"Unknown line '{name}'.");
+        failed = true;
+        continue;
+      }
+      names.Add(canonical);
+    }
+    if (json)
+    {
+      Console.WriteLine(JsonSerializer.Serialize(names, PayloadJson.TerminalOptions));
+    }
+    else
+    {
+      foreach (string name in names)
+      {
+        Console.WriteLine(name);
+      }
+    }
+    return failed ? 1 : 0;
+  }
+
+  private static List<(string Name, string? Error)> ResolveLineRequests(Book book, IReadOnlyList<string> requests)
+  {
+    List<string> all = book.Facts.Keys.Concat(book.Formulas.Keys).Distinct().Order(StringComparer.Ordinal).ToList();
+    if (requests.Count == 0)
+    {
+      return all.Select(name => (name, (string?)null)).ToList();
+    }
+    var resolved = new List<(string Name, string? Error)>();
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+    foreach (string request in requests)
+    {
+      if (request.Contains('*'))
+      {
+        Regex pattern = WildcardRegex(request);
+        List<string> matches = all.Where(name => pattern.IsMatch(name)).ToList();
+        if (matches.Count == 0)
+        {
+          resolved.Add((request, $"No lines matching '{request}'."));
+          continue;
+        }
+        foreach (string match in matches)
+        {
+          if (seen.Add(match))
+          {
+            resolved.Add((match, null));
+          }
+        }
+      }
+      else if (seen.Add(request))
+      {
+        resolved.Add((request, null));
+      }
+    }
+    return resolved;
+  }
+
+  private static Regex WildcardRegex(string pattern)
+  {
+    string normalized = BookStructure.Normalize(pattern);
+    return new Regex($"^{Regex.Escape(normalized).Replace("\\*", ".*")}$", RegexOptions.CultureInvariant);
+  }
+
+  private static IEnumerable<string> PopulatedValues(LinePayload line)
+  {
+    for (int index = 0; index < line.Columns!.Count; index++)
+    {
+      if (line.Unresolved?[index] == true || string.IsNullOrEmpty(line.Display![index]))
+      {
+        continue;
+      }
+      yield return $"{line.Columns[index]} {line.Display[index]}";
+    }
   }
 
   private static LinePayload ReadLine(Book book, Dictionary<string, (View View, Engine Engine)> views, string name)

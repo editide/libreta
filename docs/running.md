@@ -7,12 +7,12 @@ Book commands accept a book root—the folder containing `book.yaml`—before an
 
 ## Read the documentation from the command line
 
-Read the introduction or either complete guide from any folder:
+List the built-in reference topics or read one from any folder:
 
 ```bash
 libreta --docs
-libreta --docs format
-libreta --docs running
+libreta --docs facts
+libreta --docs cli
 ```
 
 ## Preview a book
@@ -115,13 +115,16 @@ Print the engine's exact, unrounded value for one presented cell:
 libreta books/spacex --value dcf value_per_share Value
 ```
 
-Print several lines by qualified name, each over every period its folder has and then every column formula that applies to it, whether or not a view presents it:
+Print several lines by qualified name or `*` wildcard, each over every period its folder has and then every column formula that applies to it, whether or not a view presents it:
 
 ```bash
 libreta books/spacex --lines historical.segments.connectivity_revenue historical.segments.connectivity_share_of_revenue
+libreta books/spacex --lines 'historical.segments.*'
+libreta books/spacex --lines --names
 ```
 
 Leave the names out to print every line in the book, in order of qualified name.
+Plain output omits empty and unresolved cells; add `--names` to list matching line names without evaluating cells.
 
 Add `--json` to any headless command for structured output:
 

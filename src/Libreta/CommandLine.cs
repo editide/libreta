@@ -6,7 +6,20 @@ public record ViewQuery(string ViewId, string? Line = null, string? Column = nul
 
 public enum HeadlessCommand { List, View, Value, Lines, Check, Export, Url, SetRegions, ShowRegions }
 
-public enum DocumentationTopic { Index, Format, Running }
+public enum DocumentationTopic
+{
+  Index,
+  Facts,
+  Formulas,
+  Views,
+  Checks,
+  Formats,
+  Composition,
+  Sensitivities,
+  Regions,
+  Cli,
+  Export
+}
 
 public class CommandLineOptions
 {
@@ -31,6 +44,7 @@ public class CommandLineOptions
   /// <summary>The revision a headless read takes the book as, read from git rather than the working tree.</summary>
   public string? At { get; private init; }
   public bool Json { get; private init; }
+  public bool Names { get; private init; }
   public bool Help { get; private init; }
   public bool Version { get; private init; }
   public DocumentationTopic? Documentation { get; private init; }
@@ -56,6 +70,7 @@ public class CommandLineOptions
     string? regionsTable = null;
     string? regionsFile = null;
     bool json = false;
+    bool names = false;
     string? at = null;
     DocumentationTopic? documentation = null;
     for (int index = first; index < arguments.Length; index++)
@@ -137,6 +152,9 @@ public class CommandLineOptions
         case "--json":
           json = true;
           break;
+        case "--names":
+          names = true;
+          break;
         case "--at":
           Require(arguments, index, 1);
           at = arguments[++index];
@@ -150,13 +168,12 @@ public class CommandLineOptions
           if (index + 1 < arguments.Length && !arguments[index + 1].StartsWith('-'))
           {
             string topic = arguments[++index];
-            documentation = topic switch
+            if (!Libreta.Documentation.TryParseTopic(topic, out DocumentationTopic parsed))
             {
-              "format" => DocumentationTopic.Format,
-              "running" => DocumentationTopic.Running,
-              _ => throw new ArgumentException(
-                $"Unknown documentation topic '{topic}'. Available: format, running.")
-            };
+              throw new ArgumentException(
+                $"Unknown documentation topic '{topic}'. Available: {Libreta.Documentation.AvailableTopics}.");
+            }
+            documentation = parsed;
           }
           break;
         case "--help":
@@ -180,6 +197,10 @@ public class CommandLineOptions
     {
       throw new ArgumentException($"--json requires {JsonCommands}.");
     }
+    if (names && command is not HeadlessCommand.Lines)
+    {
+      throw new ArgumentException("--names requires --lines.");
+    }
     if (cell is not null && command is not null)
     {
       throw new ArgumentException("--cell opens the page, so it cannot be combined with a headless command.");
@@ -196,7 +217,7 @@ public class CommandLineOptions
       throw new ArgumentException($"--at reads a book as a revision left it, so it needs {RevisionCommands}.");
     }
     if (documentation is not null &&
-      (root is not null || command is not null || portSpecified || json || cell is not null))
+      (root is not null || command is not null || portSpecified || json || names || cell is not null))
     {
       throw new ArgumentException("--docs cannot be combined with a book root or another option.");
     }
@@ -215,6 +236,7 @@ public class CommandLineOptions
       RegionsFile = regionsFile,
       At = at,
       Json = json,
+      Names = names,
       Documentation = documentation
     };
   }
@@ -229,7 +251,8 @@ public class CommandLineOptions
     writer.WriteLine("  libreta [<book-root>] --list [--json]");
     writer.WriteLine("  libreta [<book-root>] --view <view-id> [--json]");
     writer.WriteLine("  libreta [<book-root>] --value <view-id> <line> <column> [--json]");
-    writer.WriteLine("  libreta [<book-root>] --lines [<line>...] [--json]   (lines by qualified name, or every line)");
+    writer.WriteLine("  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (lines by qualified " +
+      "name or * wildcard, or every line)");
     writer.WriteLine("  libreta [<book-root>] --check [--json]");
     writer.WriteLine("  libreta [<book-root>] --export <file.html>   (the whole book as one self-contained page)");
     writer.WriteLine("  libreta [<book-root>] --export <file.xlsx>   (the whole book as a workbook, a sheet per view)");
@@ -240,7 +263,7 @@ public class CommandLineOptions
     writer.WriteLine("  libreta [<book-root>] --url   (the address of the server already running the book)");
     writer.WriteLine("  libreta <book-root> <headless command> --at <revision>   (the book as a git revision left it, " +
       $"read without checking it out; with {RevisionCommands})");
-    writer.WriteLine("  libreta --docs [format|running]");
+    writer.WriteLine("  libreta --docs [<topic>]   (omit <topic> to list topics)");
     writer.WriteLine("  libreta --version");
     writer.WriteLine();
     writer.WriteLine("without a book root, the one book up to three folders below the working folder");
