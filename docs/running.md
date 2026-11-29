@@ -166,10 +166,11 @@ Run every check and validate every presented formula graph:
 
 ```bash
 libreta books/spacex --check
+libreta books/spacex --check --verbose
 libreta books/spacex --check --json
 ```
 
-The report lists results by view and ends with totals for passed checks, failed checks, view errors, and missing lines.
+The report prints only views with problems, followed by warnings and totals for passed checks, failed checks, view errors, and missing lines; add `--verbose` to list every view and passing check.
 Failed checks include their per-period deltas.
 
 A presented row that resolves to neither a fact nor a formula is reported as a missing line.

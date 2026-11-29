@@ -35,10 +35,11 @@ checks:
 ## Running `--check`
 
 ```bash
-libreta [<book-root>] --check [--json] [--at <rev>]
+libreta [<book-root>] --check [--verbose] [--json] [--at <rev>]
 ```
 
-`--check` validates the whole book and reports:
+`--check` validates the whole book and prints only views with problems (plus warnings and the totals line); pass `--verbose` to include every passing view.
+It reports:
 - **Check failures** (with per-period deltas) -> exit 1.
 - **View/calculation errors** (invalid formulas, cycles, type/date/text errors) -> exit 1.
 - **Missing lines** (a `view.yaml` row resolving to neither a fact nor a formula) -> exit 1.

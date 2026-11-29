@@ -14,14 +14,15 @@ public static class HeadlessRunner
       HeadlessCommand.Export => RunExport(root, options.Output!, options.At, interfaceFolder),
       HeadlessCommand.SetRegions => RunSetRegions(root, options.RegionsTable!, options.RegionsFile!),
       HeadlessCommand.ShowRegions => RunShowRegions(root, options.RegionsTable!, options.Output!),
-      HeadlessCommand command => Run(root, command, options.Query, options.Json, options.Lines, options.At, options.Names),
+      HeadlessCommand command => Run(
+        root, command, options.Query, options.Json, options.Lines, options.At, options.Names, options.Verbose),
       _ => throw new ArgumentOutOfRangeException(nameof(options), options.Command, "not a headless command")
     };
   }
 
   /// <param name="at">The revision to read the book as, rather than the working tree.</param>
   public static int Run(string root, HeadlessCommand command, ViewQuery? query, bool json,
-    IReadOnlyList<string>? lines = null, string? at = null, bool names = false)
+    IReadOnlyList<string>? lines = null, string? at = null, bool names = false, bool verbose = false)
   {
     using GitFiles? commit = at is null ? null : GitFiles.Open(root, at);
     Book book = Book.Load(root, commit);
@@ -29,7 +30,7 @@ public static class HeadlessRunner
     {
       HeadlessCommand.List => RunList(book, json),
       HeadlessCommand.Lines => RunLines(book, lines!, json, names),
-      HeadlessCommand.Check => RunCheck(book, json),
+      HeadlessCommand.Check => RunCheck(book, json, verbose),
       HeadlessCommand.View or HeadlessCommand.Value => RunView(book, query!, json),
       _ => throw new ArgumentOutOfRangeException(nameof(command), command, "not a console command")
     };
@@ -291,7 +292,7 @@ public static class HeadlessRunner
 
   /// <summary>Every check in one pass, exiting non-zero on a failure, view error or missing line so a script can gate
   /// on it.</summary>
-  private static int RunCheck(Book book, bool json)
+  private static int RunCheck(Book book, bool json, bool verbose)
   {
     ViewCatalog catalog = CatalogLoader.Load(book, 1);
     var checkedViews = new List<CheckedView>();
@@ -316,7 +317,9 @@ public static class HeadlessRunner
           engine.ValidateCell(coordinate);
         }
         List<Check> checks = book.Checks.Where(check => check.Scope == view.Scope).ToList();
-        List<CheckPayload> checkPayloads = PayloadBuilder.BuildChecks(view, engine, checks);
+        List<CheckPayload> checkPayloads = PayloadBuilder.BuildChecks(view, engine, checks)
+          .Select(check => check with { Expression = null })
+          .ToList();
         checkedViews.Add(new CheckedView(entry.Id, entry.Title, null, checkPayloads, missing));
       }
       catch (Exception exception)
@@ -333,7 +336,9 @@ public static class HeadlessRunner
       try
       {
         View view = View.ForCheckScope(book, book.FoldersByScope[orphaned.Key]);
-        List<CheckPayload> checks = PayloadBuilder.BuildChecks(view, new Engine(view), orphaned);
+        List<CheckPayload> checks = PayloadBuilder.BuildChecks(view, new Engine(view), orphaned)
+          .Select(check => check with { Expression = null })
+          .ToList();
         checkedViews.Add(new CheckedView(id, id, null, checks, new List<string>()));
       }
       catch (Exception exception)
@@ -360,6 +365,12 @@ public static class HeadlessRunner
 
     if (json)
     {
+      List<CheckedView> reportedViews = verbose
+        ? checkedViews
+        : checkedViews
+          .Where(HasProblems)
+          .Select(view => view with { Checks = view.Checks.Where(check => !check.Passed).ToList() })
+          .ToList();
       Console.WriteLine(JsonSerializer.Serialize(
         new
         {
@@ -368,16 +379,17 @@ public static class HeadlessRunner
           Failed = failed,
           Errors = errors,
           MissingLines = missingLines,
-          Views = checkedViews,
+          Views = reportedViews,
           Repeated = repeated,
           Unboxed = unboxed
         },
-        PayloadJson.IndentedTerminalOptions));
+        PayloadJson.TerminalOptions));
       return ok ? 0 : 1;
     }
 
-    int width = checkedViews.Count == 0 ? 0 : checkedViews.Max(view => view.Id.Length);
-    foreach (CheckedView view in checkedViews)
+    List<CheckedView> printedViews = verbose ? checkedViews : checkedViews.Where(HasProblems).ToList();
+    int width = printedViews.Count == 0 ? 0 : printedViews.Max(view => view.Id.Length);
+    foreach (CheckedView view in printedViews)
     {
       Console.WriteLine($"{view.Id.PadRight(width)}  {Summarize(view)}");
       foreach (CheckPayload check in view.Checks.Where(check => !check.Passed))
@@ -397,12 +409,20 @@ public static class HeadlessRunner
     {
       Console.WriteLine($"unboxed: {table.Key} {SourceRegionWriter.Summarize(table)}");
     }
-    Console.WriteLine();
+    if (printedViews.Count > 0 || repeated.Count > 0 || unboxed.Count > 0)
+    {
+      Console.WriteLine();
+    }
     Console.WriteLine($"{passed + failed} checks in {checkedViews.Count} views: {passed} passed, {failed} failed, " +
       $"{errors} {Plural(errors, "view")} in error, {missingLines} missing {Plural(missingLines, "line")}" +
       (repeated.Count == 0 ? "" : $", {repeated.Count} repeated {Plural(repeated.Count, "line")}") +
       (unboxed.Count == 0 ? "" : $", {unboxed.Count} unboxed {Plural(unboxed.Count, "fact")}"));
     return ok ? 0 : 1;
+  }
+
+  private static bool HasProblems(CheckedView view)
+  {
+    return view.Error is not null || view.Missing.Count > 0 || view.Checks.Any(check => !check.Passed);
   }
 
   private static string Plural(int count, string word)

@@ -45,6 +45,7 @@ public class CommandLineOptions
   public string? At { get; private init; }
   public bool Json { get; private init; }
   public bool Names { get; private init; }
+  public bool Verbose { get; private init; }
   public bool Help { get; private init; }
   public bool Version { get; private init; }
   public DocumentationTopic? Documentation { get; private init; }
@@ -71,6 +72,7 @@ public class CommandLineOptions
     string? regionsFile = null;
     bool json = false;
     bool names = false;
+    bool verbose = false;
     string? at = null;
     DocumentationTopic? documentation = null;
     for (int index = first; index < arguments.Length; index++)
@@ -155,6 +157,9 @@ public class CommandLineOptions
         case "--names":
           names = true;
           break;
+        case "--verbose":
+          verbose = true;
+          break;
         case "--at":
           Require(arguments, index, 1);
           at = arguments[++index];
@@ -201,6 +206,10 @@ public class CommandLineOptions
     {
       throw new ArgumentException("--names requires --lines.");
     }
+    if (verbose && command is not HeadlessCommand.Check)
+    {
+      throw new ArgumentException("--verbose requires --check.");
+    }
     if (cell is not null && command is not null)
     {
       throw new ArgumentException("--cell opens the page, so it cannot be combined with a headless command.");
@@ -217,7 +226,7 @@ public class CommandLineOptions
       throw new ArgumentException($"--at reads a book as a revision left it, so it needs {RevisionCommands}.");
     }
     if (documentation is not null &&
-      (root is not null || command is not null || portSpecified || json || names || cell is not null))
+      (root is not null || command is not null || portSpecified || json || names || verbose || cell is not null))
     {
       throw new ArgumentException("--docs cannot be combined with a book root or another option.");
     }
@@ -237,6 +246,7 @@ public class CommandLineOptions
       At = at,
       Json = json,
       Names = names,
+      Verbose = verbose,
       Documentation = documentation
     };
   }
@@ -253,7 +263,7 @@ public class CommandLineOptions
     writer.WriteLine("  libreta [<book-root>] --value <view-id> <line> <column> [--json]");
     writer.WriteLine("  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (lines by qualified " +
       "name or * wildcard, or every line)");
-    writer.WriteLine("  libreta [<book-root>] --check [--json]");
+    writer.WriteLine("  libreta [<book-root>] --check [--verbose] [--json]");
     writer.WriteLine("  libreta [<book-root>] --export <file.html>   (the whole book as one self-contained page)");
     writer.WriteLine("  libreta [<book-root>] --export <file.xlsx>   (the whole book as a workbook, a sheet per view)");
     writer.WriteLine("  libreta [<book-root>] --set-regions <table.yaml> <regions.json>   (a fact table's source image " +

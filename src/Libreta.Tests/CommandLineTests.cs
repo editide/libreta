@@ -625,7 +625,7 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(1);
-    output.ShouldContain("\"ok\": false");
+    output.ShouldContain("\"ok\":false");
     output.ShouldContain("typo");
     output.ShouldContain("v.result[2024]");
   }
@@ -826,8 +826,8 @@ public class CommandLineTests
     exitCode.ShouldBe(0);
     output.ShouldContain("unboxed: v/facts/inputs.yaml input[2025]");
     output.ShouldContain(", 1 unboxed fact");
-    json.ShouldContain("\"unboxed\": [");
-    json.ShouldContain("\"table\": \"v/facts/inputs.yaml\"");
+    json.ShouldContain("\"unboxed\":[");
+    json.ShouldContain("\"table\":\"v/facts/inputs.yaml\"");
   }
 
   [Fact]
@@ -853,7 +853,7 @@ public class CommandLineTests
     output.ShouldContain(
       "unboxed: v/facts/inputs.yaml fourth[2024], fourth[2025], input[2024], input[2025], other[2024] (+3 more)");
     output.ShouldContain(", 8 unboxed facts");
-    json.ShouldContain("\"line\": \"third\"");
+    json.ShouldContain("\"line\":\"third\"");
   }
 
   [Fact]
@@ -878,7 +878,65 @@ public class CommandLineTests
 
     // Assert
     exitCode.ShouldBe(0);
-    output.ShouldContain("1 checks in 1 views: 1 passed, 0 failed");
+    output.ShouldBe("1 checks in 1 views: 1 passed, 0 failed, 0 views in error, 0 missing lines\n".ReplaceLineEndings());
+  }
+
+  [Fact]
+  public void CheckVerboseIncludesPassingViewsAndChecksInPlainAndJson()
+  {
+    // Arrange
+    using CheckBookFixture fixture = new(
+      """
+      formulas:
+        result:
+          formula: 1
+      """,
+      checks: """
+        checks:
+          result:
+            formula: result
+            expect: 1
+        """);
+
+    // Act
+    (int quietJsonExit, string quietJson) = RunCheck(fixture.Root, true, verbose: false);
+    (int verbosePlainExit, string verbosePlain) = RunCheck(fixture.Root, false, verbose: true);
+    (int verboseJsonExit, string verboseJson) = RunCheck(fixture.Root, true, verbose: true);
+
+    // Assert
+    quietJsonExit.ShouldBe(0);
+    quietJson.TrimEnd().ShouldNotContain('\n');
+    using JsonDocument quietDoc = JsonDocument.Parse(quietJson);
+    quietDoc.RootElement.GetProperty("views").GetArrayLength().ShouldBe(0);
+
+    verbosePlainExit.ShouldBe(0);
+    verbosePlain.ShouldContain("v  1 passed");
+
+    verboseJsonExit.ShouldBe(0);
+    using JsonDocument verboseDoc = JsonDocument.Parse(verboseJson);
+    JsonElement view = verboseDoc.RootElement.GetProperty("views").EnumerateArray().ShouldHaveSingleItem();
+    JsonElement check = view.GetProperty("checks").EnumerateArray().ShouldHaveSingleItem();
+    check.GetProperty("passed").GetBoolean().ShouldBeTrue();
+    check.TryGetProperty("expression", out _).ShouldBeFalse();
+  }
+
+  [Fact]
+  public void ParsesCheckWithVerboseFlag()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["books/spacex", "--check", "--verbose"]);
+
+    // Assert
+    options.Command.ShouldBe(HeadlessCommand.Check);
+    options.Verbose.ShouldBeTrue();
+  }
+
+  [Fact]
+  public void RejectsVerboseWithoutCheck()
+  {
+    // Act & Assert
+    Should.Throw<ArgumentException>(() => CommandLineOptions.Parse(["books/spacex", "--list", "--verbose"]))
+      .Message.ShouldContain("--verbose");
   }
 
   [Fact]
@@ -1090,7 +1148,7 @@ public class CommandLineTests
       : new ViewQuery("cost-review");
 
     // Act
-    (int exitCode, string output) = Run(fixture.Root, command, query, true);
+    (int exitCode, string output) = Run(fixture.Root, command, query, true, verbose: command == HeadlessCommand.Check);
 
     // Assert
     exitCode.ShouldBe(0);
@@ -1435,9 +1493,9 @@ public class CommandLineTests
       .Message.ShouldContain("--names");
   }
 
-  private static (int ExitCode, string Output) RunCheck(string root, bool json)
+  private static (int ExitCode, string Output) RunCheck(string root, bool json, bool verbose = false)
   {
-    return Run(root, HeadlessCommand.Check, null, json);
+    return Run(root, HeadlessCommand.Check, null, json, verbose: verbose);
   }
 
   private static (int ExitCode, string Output) RunLines(
@@ -1452,14 +1510,15 @@ public class CommandLineTests
     ViewQuery? query,
     bool json,
     List<string>? lines = null,
-    bool names = false)
+    bool names = false,
+    bool verbose = false)
   {
     TextWriter original = Console.Out;
     using var writer = new StringWriter();
     try
     {
       Console.SetOut(writer);
-      int exitCode = HeadlessRunner.Run(root, command, query, json, lines, names: names);
+      int exitCode = HeadlessRunner.Run(root, command, query, json, lines, names: names, verbose: verbose);
       return (exitCode, writer.ToString());
     }
     finally
