@@ -22,7 +22,7 @@ public static class ExcelNumberFormat
     }
     int thousands = percent ? 0 : Thousands(spec.Scale);
 
-    string digits = (spec.Separator ? "#,##0" : "0") +
+    string digits = (spec.Separator.Length > 0 ? "#,##0" : "0") +
       (spec.Decimals > 0 ? "." + new string('0', spec.Decimals) : "") +
       new string(',', thousands);
     string positive = Literal(spec.Prefix) + digits + Literal(suffix) + (percent ? "%" : "");
