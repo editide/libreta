@@ -8,6 +8,8 @@ app.set({
     units: {
       '': { scale: 1, prefix: '', suffix: '' },
       basis_points: { scale: 10000, prefix: '~', suffix: ' bp' },
+      euros: { scale: 1, separator: '.', decimal: ',' },
+      rate: { scale: 100, separator: '', decimal: ',', suffix: '%' },
       share: { scale: 100, prefix: '', suffix: '' }
     }
   }
@@ -20,6 +22,12 @@ test('an exact value is shown in its unit\'s scale with the unit\'s suffix', () 
 
 test('an exact value in an unscaled unit is shown as it is', () => {
   assert.equal(app.exactNumberHtml('1234.5', ''), '1,234.5');
+});
+
+test('exact values use the unit separators at full and shortened precision', () => {
+  assert.equal(app.exactNumberHtml('-1234.567', 'euros'),
+    '<span class="exact-rounded" title="-1.234,567">-1.234,57</span>');
+  assert.equal(app.exactNumberHtml('12.345', 'rate'), '1234,50%');
 });
 
 test('a cell shows its exact value only when the server marks it rounded', () => {

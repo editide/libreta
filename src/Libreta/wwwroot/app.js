@@ -792,7 +792,7 @@ function renderSensitivities() {
         td.dataset.column = String(columnIndex);
         const assumptions = sensitivity.inputs.map((input, inputIndex) =>
           `${input.label}: ${input.displays[inputIndex === 0 ? columnIndex : rowIndex]}`).join('; ');
-        const exactOutput = cell.exact == null ? cell.display : groupExactNumber(cell.exact);
+        const exactOutput = cell.exact == null ? cell.display : groupExactNumber(cell.exact, unitFormat(sensitivity.outputUnits));
         td.setAttribute('aria-label', `${assumptions}; ${sensitivity.outputLabel}: ${cell.display}`);
         td.setAttribute('aria-selected', 'false');
         td.title = `${assumptions}\n${sensitivity.outputLabel}: ${exactOutput}`;
@@ -2261,18 +2261,20 @@ function showCalculationStep() {
   highlightTableCalculation();
 }
 
-function groupExactNumber(value) {
-  return String(value).replace(/^(-?)(\d+)(\.\d+)?$/, (match, sign, integer, fraction = '') =>
-    `${sign}${integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction}`);
+function groupExactNumber(value, { separator = ',', decimal = '.' }) {
+  return String(value).replace(/^(-?)(\d+)(?:\.(\d+))?([eE][+-]?\d+)?$/, (_, sign, integer, fraction, exponent = '') => {
+    const whole = integer.replace(/\B(?=(\d{3})+(?!\d))/g, () => separator);
+    return sign + whole + (fraction ? decimal + fraction : '') + exponent;
+  });
 }
 
-function shortenExactNumber(value) {
+function shortenExactNumber(value, format) {
   const number = Number(value);
   const fraction = String(value).split('.')[1] ?? '';
-  if (!Number.isFinite(number) || fraction.length <= 2) return groupExactNumber(value);
+  if (!Number.isFinite(number) || fraction.length <= 2) return groupExactNumber(value, format);
   // Below a hundredth, two decimals would read as zero, so keep two significant digits instead.
   const rounded = Math.abs(number) >= .01 ? number.toFixed(2) : String(Number(number.toPrecision(2)));
-  return groupExactNumber(rounded);
+  return groupExactNumber(rounded, format);
 }
 
 function unitFormat(units) {
@@ -2282,11 +2284,12 @@ function unitFormat(units) {
 // A scaled unit shows its exact value in the same terms as the display, such as 12.5% rather than 0.125.
 function exactNumberHtml(value, units = '') {
   const number = Number(value);
-  const { scale, suffix } = unitFormat(units);
+  const format = unitFormat(units);
+  const { scale, suffix } = format;
   const scaling = scale !== 1 && Number.isFinite(number);
   const scaled = scaling ? stableNumber(number * scale) : number;
-  const full = scaling ? `${groupExactNumber(String(scaled))}${suffix}` : groupExactNumber(value);
-  const short = scaling ? `${groupExactNumber(scaled.toFixed(2))}${suffix}` : shortenExactNumber(value);
+  const full = scaling ? `${groupExactNumber(scaled, format)}${suffix}` : groupExactNumber(value, format);
+  const short = scaling ? `${groupExactNumber(scaled.toFixed(2), format)}${suffix}` : shortenExactNumber(value, format);
   const rounded = scaling ? scaled !== Number(scaled.toFixed(2)) : short !== full;
   return rounded
     ? `<span class="exact-rounded" title="${escapeHtml(full)}">${escapeHtml(short)}</span>`

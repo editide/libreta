@@ -50,7 +50,7 @@ public record FormulaReferencePayload(
 public record FormulaPayload(string Text, List<FormulaReferencePayload> References);
 
 /// <summary>How a unit scales and decorates a number, so the page can show exact values in the same terms.</summary>
-public record UnitPayload(double Scale, string Prefix, string Suffix);
+public record UnitPayload(double Scale, string Prefix, string Suffix, string Separator, string Decimal);
 
 public record SourceRegionPayload(int X, int Y, int Width, int Height);
 

@@ -71,7 +71,7 @@ public class Formatter
 
   private static UnitPayload Payload(FormatSpec spec)
   {
-    return new UnitPayload(spec.Scale, spec.Prefix, spec.Suffix);
+    return new UnitPayload(spec.Scale, spec.Prefix, spec.Suffix, spec.Separator, spec.Decimal);
   }
 
   public bool Defines(string? units)
