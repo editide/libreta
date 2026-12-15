@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/libreta-core", "crates/libreta-server", "crates/libreta-cli"]
+resolver = "2"
