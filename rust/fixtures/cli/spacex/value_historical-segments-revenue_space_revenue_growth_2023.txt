@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+Value 'space_revenue_growth[2023]' is unresolved.

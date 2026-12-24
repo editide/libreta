@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[{"name":"dcf.nonexistent","error":"Unknown line 'dcf.nonexistent'."}]
+[stderr]

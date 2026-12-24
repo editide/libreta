@@ -8,6 +8,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as Base64Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
+use flate2::Compression;
+use flate2::read::GzDecoder;
+use flate2::write::GzEncoder;
 use image::codecs::png::PngEncoder;
 use image::{
     ColorType, DynamicImage, ImageDecoder, ImageEncoder, ImageReader, Rgb, RgbImage, Rgba,
@@ -1726,89 +1729,86 @@ fn html_keeps_original_for_non_srgb_icc_profile() {
     assert!(uri.starts_with("data:image/png;base64,"));
 }
 
+/// `LIBRETA_RECORD_FIXTURES=<libreta binary>` rewrites the fixtures from that binary's output.
 #[test]
-fn spacex_exports_match_csharp_oracle() {
+fn spacex_exports_match() {
     let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("..")
         .join("..");
-    let oracle_bin = repo_root.join("src/Libreta/bin/Debug/net10.0/Libreta");
-    if !oracle_bin.is_file() {
+    let spacex_root = repo_root.join("books/spacex");
+    let fixtures = repo_root.join("rust/fixtures/exports");
+    let xlsx_fixture = fixtures.join("spacex.xlsx");
+    let snapshot_fixture = fixtures.join("spacex-snapshot.json.gz");
+    let tmp = TempDir::new("spacex_match");
+
+    if let Some(binary) = std::env::var_os("LIBRETA_RECORD_FIXTURES") {
+        fs::create_dir_all(&fixtures).unwrap();
+        let html = tmp.path_to("spacex.html");
+        for target in [&xlsx_fixture, &html] {
+            let status = std::process::Command::new(&binary)
+                .arg(&spacex_root)
+                .arg("--export")
+                .arg(target)
+                .status()
+                .unwrap();
+            assert!(status.success());
+        }
+        let mut snapshot = snapshot_json(&fs::read_to_string(&html).unwrap());
+        let object = snapshot.as_object_mut().unwrap();
+        object.remove("exported");
+        for uri in object["images"].as_object_mut().unwrap().values_mut() {
+            *uri = Value::from(uri.as_str().unwrap().split(';').next().unwrap());
+        }
+        let mut encoder = GzEncoder::new(fs::File::create(&snapshot_fixture).unwrap(), Compression::best());
+        serde_json::to_writer(&mut encoder, &snapshot).unwrap();
+        encoder.finish().unwrap();
         return;
     }
-
-    let spacex_root = repo_root.join("books/spacex");
-    let tmp = TempDir::new("oracle_diff");
-    let oracle_xlsx = tmp.path_to("oracle.xlsx");
-    let oracle_html = tmp.path_to("oracle.html");
-
-    let out_xlsx = std::process::Command::new(&oracle_bin)
-        .arg(&spacex_root)
-        .arg("--export")
-        .arg(&oracle_xlsx)
-        .output()
-        .unwrap();
-    assert!(
-        out_xlsx.status.success(),
-        "oracle xlsx failed: {}",
-        String::from_utf8_lossy(&out_xlsx.stderr)
-    );
-
-    let out_html = std::process::Command::new(&oracle_bin)
-        .arg(&spacex_root)
-        .arg("--export")
-        .arg(&oracle_html)
-        .output()
-        .unwrap();
-    assert!(
-        out_html.status.success(),
-        "oracle html failed: {}",
-        String::from_utf8_lossy(&out_html.stderr)
-    );
 
     // Compare XLSX semantically across every sheet, cell, style, formula, and comment.
     let rust_xlsx = export_xlsx_bytes(&spacex_root, None).unwrap();
     let rust_wb = ParsedWorkbook::from_bytes(&rust_xlsx);
-    let oracle_wb = ParsedWorkbook::from_bytes(&fs::read(&oracle_xlsx).unwrap());
+    let expected_wb = ParsedWorkbook::from_bytes(&fs::read(&xlsx_fixture).unwrap());
 
-    assert_eq!(rust_wb.sheet_names, oracle_wb.sheet_names);
-    assert_eq!(rust_wb.full_calc_on_load, oracle_wb.full_calc_on_load);
+    assert_eq!(rust_wb.sheet_names, expected_wb.sheet_names);
+    assert_eq!(rust_wb.full_calc_on_load, expected_wb.full_calc_on_load);
 
-    for (r_sheet, o_sheet) in rust_wb.sheets.iter().zip(oracle_wb.sheets.iter()) {
-        assert_eq!(r_sheet.name, o_sheet.name);
-        assert_eq!(r_sheet.show_grid_lines, o_sheet.show_grid_lines);
+    for (r_sheet, e_sheet) in rust_wb.sheets.iter().zip(expected_wb.sheets.iter()) {
+        assert_eq!(r_sheet.name, e_sheet.name);
+        assert_eq!(r_sheet.show_grid_lines, e_sheet.show_grid_lines);
         assert_eq!(
-            r_sheet.split_col, o_sheet.split_col,
+            r_sheet.split_col, e_sheet.split_col,
             "sheet {}",
             r_sheet.name
         );
         assert_eq!(
-            r_sheet.split_row, o_sheet.split_row,
+            r_sheet.split_row, e_sheet.split_row,
             "sheet {}",
             r_sheet.name
         );
         assert_eq!(
-            r_sheet.comments, o_sheet.comments,
+            r_sheet.comments, e_sheet.comments,
             "comments in {}",
             r_sheet.name
         );
 
         let mut r_row_nums: Vec<u32> = r_sheet.rows.keys().copied().collect();
-        let mut o_row_nums: Vec<u32> = o_sheet.rows.keys().copied().collect();
+        let mut e_row_nums: Vec<u32> = e_sheet.rows.keys().copied().collect();
         r_row_nums.sort_unstable();
-        o_row_nums.sort_unstable();
-        assert_eq!(r_row_nums, o_row_nums, "row numbers in {}", r_sheet.name);
+        e_row_nums.sort_unstable();
+        assert_eq!(r_row_nums, e_row_nums, "row numbers in {}", r_sheet.name);
 
-        for row_num in o_row_nums {
+        for row_num in e_row_nums {
             let r_cells = &r_sheet.rows[&row_num];
-            let o_cells = &o_sheet.rows[&row_num];
+            let e_cells = &e_sheet.rows[&row_num];
             assert_eq!(
                 r_cells.len(),
-                o_cells.len(),
+                e_cells.len(),
                 "cell count mismatch in {} row {row_num}",
                 r_sheet.name
             );
-            for (rc, oc) in r_cells.iter().zip(o_cells.iter()) {
+            for (rc, oc) in r_cells.iter().zip(e_cells.iter()) {
                 assert_eq!(rc.cell_ref, oc.cell_ref, "sheet {}", r_sheet.name);
                 assert_eq!(
                     rc.data_type, oc.data_type,
@@ -1833,13 +1833,13 @@ fn spacex_exports_match_csharp_oracle() {
 
                 assert_eq!(
                     rust_wb.format_of(rc.style),
-                    oracle_wb.format_of(oc.style),
+                    expected_wb.format_of(oc.style),
                     "numfmt mismatch in {} {}",
                     r_sheet.name,
                     rc.cell_ref
                 );
                 let rf = rust_wb.font_of(rc.style);
-                let of = oracle_wb.font_of(oc.style);
+                let of = expected_wb.font_of(oc.style);
                 assert_eq!(
                     (rf.bold, rf.italic, &rf.size, &rf.color, &rf.name),
                     (of.bold, of.italic, &of.size, &of.color, &of.name),
@@ -1848,7 +1848,7 @@ fn spacex_exports_match_csharp_oracle() {
                     rc.cell_ref
                 );
                 let rb = rust_wb.border_of(rc.style);
-                let ob = oracle_wb.border_of(oc.style);
+                let ob = expected_wb.border_of(oc.style);
                 assert_eq!(
                     (&rb.left, &rb.right, &rb.top, &rb.bottom),
                     (&ob.left, &ob.right, &ob.top, &ob.bottom),
@@ -1857,7 +1857,7 @@ fn spacex_exports_match_csharp_oracle() {
                     rc.cell_ref
                 );
                 let rx = rust_wb.xf_of(rc.style);
-                let ox = oracle_wb.xf_of(oc.style);
+                let ox = expected_wb.xf_of(oc.style);
                 assert_eq!(
                     (&rx.horizontal, rx.indent),
                     (&ox.horizontal, ox.indent),
@@ -1869,36 +1869,18 @@ fn spacex_exports_match_csharp_oracle() {
         }
     }
 
-    // Compare HTML snapshot JSON (modulo `exported` timestamp & encoded WebP image bytes).
+    // Encoded pictures differ between encoders, so only each one's type is compared.
     let assets = resolve_assets_dir();
     let cache = PictureCache::new(tmp.path_to("pictures"), None);
-    let rust_html = build_html(&spacex_root, &assets, Some(&cache), None).unwrap();
-    let oracle_html_str = fs::read_to_string(&oracle_html).unwrap();
-
-    let mut rust_snap = snapshot_json(&rust_html);
-    let mut oracle_snap = snapshot_json(&oracle_html_str);
-    assert!(rust_snap["exported"].is_string());
-    rust_snap.as_object_mut().unwrap().remove("exported");
-    oracle_snap.as_object_mut().unwrap().remove("exported");
-
-    let r_imgs = rust_snap.as_object_mut().unwrap().remove("images").unwrap();
-    let o_imgs = oracle_snap
-        .as_object_mut()
-        .unwrap()
-        .remove("images")
-        .unwrap();
-    let r_img_keys: Vec<&String> = r_imgs.as_object().unwrap().keys().collect();
-    let o_img_keys: Vec<&String> = o_imgs.as_object().unwrap().keys().collect();
-    assert_eq!(r_img_keys, o_img_keys);
-    for key in r_img_keys {
-        let r_uri = r_imgs[key].as_str().unwrap();
-        let o_uri = o_imgs[key].as_str().unwrap();
-        let r_mime = r_uri.split(';').next().unwrap();
-        let o_mime = o_uri.split(';').next().unwrap();
-        assert_eq!(r_mime, o_mime, "mime mismatch for image {key}");
+    let mut snapshot = snapshot_json(&build_html(&spacex_root, &assets, Some(&cache), None).unwrap());
+    let object = snapshot.as_object_mut().unwrap();
+    assert!(object.remove("exported").unwrap().is_string());
+    for uri in object["images"].as_object_mut().unwrap().values_mut() {
+        *uri = Value::from(uri.as_str().unwrap().split(';').next().unwrap());
     }
-
-    assert_eq!(rust_snap, oracle_snap);
+    let expected: Value =
+        serde_json::from_reader(GzDecoder::new(fs::File::open(&snapshot_fixture).unwrap())).unwrap();
+    assert!(snapshot == expected, "the snapshot differs from {}", snapshot_fixture.display());
 }
 
 fn miniz_compress(data: &[u8]) -> Vec<u8> {

@@ -1,3 +1,5 @@
+mod golden;
+
 #[allow(dead_code)]
 #[path = "../src/cli.rs"]
 mod cli;
@@ -1051,23 +1053,6 @@ fn repo_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn oracle_bin() -> PathBuf {
-    repo_root().join("src/Libreta/bin/Debug/net10.0/Libreta")
-}
-
-fn run_oracle(cwd: &Path, args: &[&str]) -> (i32, String, String) {
-    let out: Output = Command::new(oracle_bin())
-        .args(args)
-        .current_dir(cwd)
-        .output()
-        .expect("failed to execute C# oracle binary");
-    (
-        out.status.code().unwrap_or(-1),
-        String::from_utf8(out.stdout).unwrap(),
-        String::from_utf8(out.stderr).unwrap(),
-    )
-}
-
 fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = 0xFFFF_FFFFu32;
     for &b in bytes {
@@ -1221,16 +1206,12 @@ fn export_html_xlsx_at_revision_and_error_parity() {
             "stderr={eerr}"
         );
         assert!(!target.exists(), "broken export left {}", target.display());
-
-        if oracle_bin().exists() {
-            let (oc, oout, oerr) = run_oracle(
-                &broken.root,
-                &[broken_root, "--export", target.to_str().unwrap()],
-            );
-            assert_eq!(ec, oc);
-            assert_eq!(eout, oout);
-            assert_eq!(eerr, oerr);
-        }
+        golden::assert_matches(
+            &format!("export/broken-{ext}"),
+            &broken.root,
+            &[broken_root, "--export", target.to_str().unwrap()],
+            &[(broken_root, "<BOOK>")],
+        );
     }
 }
 
@@ -1368,24 +1349,12 @@ fn set_regions_and_show_regions_end_to_end_and_error_parity() {
             .starts_with(b"\x89PNG\r\n\x1a\n")
     );
 
-    if oracle_bin().exists() {
-        let oracle_crops = f.path_to("oracle-regions");
-        let (oc, oout, oerr) = run_oracle(
-            &f.root,
-            &[
-                root,
-                "--show-regions",
-                "facts/facts.yaml",
-                oracle_crops.to_str().unwrap(),
-            ],
-        );
-        assert_eq!(shc, oc);
-        assert_eq!(sherr, oerr);
-        assert_eq!(
-            shout.replace(crops_dir.to_str().unwrap(), "<DIR>"),
-            oout.replace(oracle_crops.to_str().unwrap(), "<DIR>")
-        );
-    }
+    golden::assert_matches(
+        "regions/show",
+        &f.root,
+        &show_args,
+        &[(crops_dir.to_str().unwrap(), "<DIR>")],
+    );
 
     // --show-regions out-of-bounds problem exits 1
     let oob = TempFolder::new();
@@ -1414,10 +1383,10 @@ fn set_regions_and_show_regions_end_to_end_and_error_parity() {
         oob_out.contains(&format!("  0 regions written to {}", oob_crops.display())),
         "stdout={oob_out}"
     );
-    if oracle_bin().exists() {
-        let (oc, oout, oerr) = run_oracle(&oob.root, &oob_args);
-        assert_eq!(oob_c, oc);
-        assert_eq!(oob_out, oout);
-        assert_eq!(oob_err, oerr);
-    }
+    golden::assert_matches(
+        "regions/show-outside-image",
+        &oob.root,
+        &oob_args,
+        &[(oob_crops.to_str().unwrap(), "<DIR>")],
+    );
 }

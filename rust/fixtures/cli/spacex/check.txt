@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+41 checks in 15 views: 41 passed, 0 failed, 0 views in error, 0 missing lines
+[stderr]

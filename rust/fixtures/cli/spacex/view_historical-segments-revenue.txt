@@ -1,0 +1,22 @@
+exit 0
+[stdout]
+Revenue
+in millions of USD
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Revenue |  |  |  |  |  |  |
+| historical.segments.space_revenue | Space | 3,557 | 3,796 | 4,086 | 1,611 | 1,581 | 4,056 |
+| historical.segments.connectivity_revenue | Connectivity | 3,869 | 7,599 | 11,387 | 5,062 | 7,548 | 13,873 |
+| historical.segments.ai_revenue | AI | 2,961 | 2,620 | 3,201 | 1,465 | 3,379 | 5,115 |
+| historical.segments.total_revenue | Total reportable segments | 10,387 | 14,015 | 18,674 | 8,138 | 12,508 | 23,044 |
+|  | Revenue growth |  |  |  |  |  |  |
+| historical.segments.space_revenue_growth | Space |  | 6.7% | 7.6% |  | (1.9%) |  |
+| historical.segments.connectivity_revenue_growth | Connectivity |  | 96.4% | 49.8% |  | 49.1% |  |
+| historical.segments.ai_revenue_growth | AI |  | (11.5%) | 22.2% |  | 130.6% |  |
+| historical.segments.total_revenue_growth | Total reportable segments |  | 34.9% | 33.2% |  | 53.7% |  |
+|  | Share of revenue |  |  |  |  |  |  |
+| historical.segments.space_share_of_revenue | Space | 34.2% | 27.1% | 21.9% | 19.8% | 12.6% | 17.6% |
+| historical.segments.connectivity_share_of_revenue | Connectivity | 37.2% | 54.2% | 61.0% | 62.2% | 60.3% | 60.2% |
+| historical.segments.ai_share_of_revenue | AI | 28.5% | 18.7% | 17.1% | 18.0% | 27.0% | 22.2% |
+[stderr]

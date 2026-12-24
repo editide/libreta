@@ -196,9 +196,8 @@ fn main() {
     let root = repo_root();
     let spacex = root.join("books/spacex");
     let rust_release = root.join("rust/target/release/libreta");
-    let cs_debug = root.join("src/Libreta/bin/Debug/net10.0/Libreta");
 
-    println!("=== Libreta Milestone 1 Load-Time Benchmark ===");
+    println!("=== Libreta load-time benchmark ===");
     println!("Repo: {}", root.display());
 
     // 1. In-process Rust on books/spacex
@@ -238,27 +237,8 @@ fn main() {
         "  Load+Catalog+All15Views warm (10 runs): min={amin:.2} ms  median={amed:.2} ms  mean={amean:.2} ms  max={amax:.2} ms"
     );
 
-    // Optionally build C# Release into a temp folder (without touching src/Libreta/bin/Release)
-    let cs_rel_dir = TempBenchDir::new("libreta-cs-release");
-    let cs_rel_build = Command::new("dotnet")
-        .args([
-            "build",
-            "src/Libreta/Libreta.csproj",
-            "-c",
-            "Release",
-            "--no-restore",
-            "-o",
-            cs_rel_dir.root.to_str().unwrap(),
-        ])
-        .current_dir(&root)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    let cs_release = cs_rel_dir.root.join("Libreta");
-    let has_cs_rel = cs_rel_build.is_ok_and(|s| s.success()) && cs_release.exists();
-
     // 2. CLI process latency on books/spacex
-    if rust_release.exists() && cs_debug.exists() {
+    if rust_release.exists() {
         println!("\n[2] CLI Process Latency on books/spacex (15 runs after 1 warmup):");
         for args in [
             vec!["books/spacex", "--list", "--json"],
@@ -267,25 +247,13 @@ fn main() {
             vec!["books/spacex", "--view", "dcf", "--json"],
         ] {
             let (rmin, rmed, rmean, rmax) = bench_cli(&rust_release, &root, &args, 15);
-            let (dmin, dmed, dmean, dmax) = bench_cli(&cs_debug, &root, &args, 15);
             println!("  Command: {}", args[1..].join(" "));
             println!(
-                "    Rust release : min={rmin:.1} ms  median={rmed:.1} ms  mean={rmean:.1} ms  max={rmax:.1} ms"
+                "    min={rmin:.1} ms  median={rmed:.1} ms  mean={rmean:.1} ms  max={rmax:.1} ms"
             );
-            println!(
-                "    C# Debug     : min={dmin:.1} ms  median={dmed:.1} ms  mean={dmean:.1} ms  max={dmax:.1} ms  ({:.1}x slower)",
-                dmed / rmed
-            );
-            if has_cs_rel {
-                let (cmin, cmed, cmean, cmax) = bench_cli(&cs_release, &root, &args, 15);
-                println!(
-                    "    C# Release   : min={cmin:.1} ms  median={cmed:.1} ms  mean={cmean:.1} ms  max={cmax:.1} ms  ({:.1}x slower)",
-                    cmed / rmed
-                );
-            }
         }
     } else {
-        println!("\n[2] Skipping CLI process comparison (missing rust release or C# binary)");
+        println!("\n[2] Skipping CLI process latency (no release build)");
     }
 
     // 3. Synthetic multi-table book benchmark
@@ -324,25 +292,13 @@ fn main() {
         "  In-process Rust Load+Check (10 runs): min={smin:.2} ms  median={smed:.2} ms  mean={smean:.2} ms  max={smax:.2} ms"
     );
 
-    if rust_release.exists() && cs_debug.exists() {
+    if rust_release.exists() {
         let synth_arg = synth.root.to_str().unwrap();
         let args = [synth_arg, "--check", "--json"];
         let (rmin, rmed, rmean, rmax) = bench_cli(&rust_release, &root, &args, 5);
-        let (dmin, dmed, dmean, dmax) = bench_cli(&cs_debug, &root, &args, 5);
         println!("  CLI --check --json (5 runs):");
         println!(
-            "    Rust release : min={rmin:.1} ms  median={rmed:.1} ms  mean={rmean:.1} ms  max={rmax:.1} ms"
+            "    min={rmin:.1} ms  median={rmed:.1} ms  mean={rmean:.1} ms  max={rmax:.1} ms"
         );
-        println!(
-            "    C# Debug     : min={dmin:.1} ms  median={dmed:.1} ms  mean={dmean:.1} ms  max={dmax:.1} ms  ({:.1}x slower)",
-            dmed / rmed
-        );
-        if has_cs_rel {
-            let (cmin, cmed, cmean, cmax) = bench_cli(&cs_release, &root, &args, 5);
-            println!(
-                "    C# Release   : min={cmin:.1} ms  median={cmed:.1} ms  mean={cmean:.1} ms  max={cmax:.1} ms  ({:.1}x slower)",
-                cmed / rmed
-            );
-        }
     }
 }

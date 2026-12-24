@@ -22,10 +22,6 @@ fn repo_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn oracle_bin() -> PathBuf {
-    repo_root().join("src/Libreta/bin/Debug/net10.0/Libreta")
-}
-
 fn rust_cli_bin() -> PathBuf {
     // Check next to current test binary (target/debug/deps/.. -> target/debug/libreta)
     if let Ok(exe) = std::env::current_exe()
@@ -231,7 +227,7 @@ async fn read_sse_event_until(
 }
 
 #[tokio::test]
-async fn spacex_axum_server_matches_csharp_oracle_and_serves_wwwroot() {
+async fn spacex_responses_match_and_the_page_is_served() {
     let root = repo_root();
     let spacex = root.join("books/spacex");
     let wwwroot = root.join("src/Libreta/wwwroot");
@@ -247,28 +243,7 @@ async fn spacex_axum_server_matches_csharp_oracle_and_serves_wwwroot() {
     let shutdown = Arc::clone(&rust_server.shutdown);
     let handle = tokio::spawn(rust_server.serve());
 
-    // Start C# oracle server with isolated XDG_DATA_HOME
-    let oracle = oracle_bin();
-    assert!(
-        oracle.exists(),
-        "C# oracle binary missing at {}",
-        oracle.display()
-    );
-    let cs_xdg = TempDir::new("libreta-cs-xdg");
-    let cs_port = pick_free_port();
-    let cs_port_str = cs_port.to_string();
-    let cs_child = Command::new(&oracle)
-        .args(["books/spacex", "--port", &cs_port_str, "--no-open"])
-        .current_dir(&root)
-        .env("XDG_DATA_HOME", &cs_xdg.root)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .expect("spawn C# oracle server");
-    let _cs_guard = ChildGuard { child: cs_child };
-    wait_for_server(cs_port).await;
-
-    // 1. Static files served directly from src/Libreta/wwwroot/ with Cache-Control: no-cache
+    // 1. Static files served straight from the source folder with Cache-Control: no-cache
     let static_paths = [
         ("/", "index.html", "text/html"),
         ("/index.html", "index.html", "text/html"),
@@ -302,44 +277,35 @@ async fn spacex_axum_server_matches_csharp_oracle_and_serves_wwwroot() {
     let (strav, _, _) = http_get(rust_port, "/../Program.cs").await;
     assert_eq!(strav, 404);
 
-    // 2. GET /api/catalog byte-for-byte parity vs C# server
-    let (r_cat_s, r_cat_h, r_cat_body) = http_get(rust_port, "/api/catalog").await;
-    let (c_cat_s, _, c_cat_body) = http_get(cs_port, "/api/catalog").await;
-    assert_eq!(r_cat_s, 200);
-    assert_eq!(c_cat_s, 200);
-    assert!(r_cat_h.contains("application/json"));
-    assert_eq!(
-        r_cat_body, c_cat_body,
-        "/api/catalog JSON mismatch vs C# oracle"
-    );
-
-    // 3. GET /api/view?id=... byte-for-byte parity for ALL 15 views + line:... + 404
-    let catalog_json: serde_json::Value = serde_json::from_str(&r_cat_body).unwrap();
-    let views = catalog_json["views"].as_array().unwrap();
+    // 2. The catalog and every view carry what an export's snapshot does
+    let fixtures = root.join("rust/fixtures");
+    let snapshot: serde_json::Value = serde_json::from_reader(flate2::read::GzDecoder::new(
+        fs::File::open(fixtures.join("exports/spacex-snapshot.json.gz")).unwrap(),
+    ))
+    .unwrap();
+    let (status, headers, body) = http_get(rust_port, "/api/catalog").await;
+    assert_eq!(status, 200);
+    assert!(headers.contains("application/json"));
+    let catalog: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(catalog["views"], snapshot["catalog"]["views"]);
+    let views = catalog["views"].as_array().unwrap();
     assert_eq!(views.len(), 15);
     for entry in views {
         let id = entry["id"].as_str().unwrap();
-        let path = format!("/api/view?id={id}");
-        let (rs, rh, rb) = http_get(rust_port, &path).await;
-        let (cs, _, cb) = http_get(cs_port, &path).await;
-        assert_eq!(rs, 200, "Rust GET {path}");
-        assert_eq!(cs, 200, "C# GET {path}");
-        assert!(rh.contains("application/json"));
-        assert_eq!(rb, cb, "/api/view?id={id} JSON mismatch vs C# oracle");
+        let (status, headers, body) = http_get(rust_port, &format!("/api/view?id={id}")).await;
+        assert_eq!(status, 200, "{id}");
+        assert!(headers.contains("application/json"));
+        let view: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert!(view == snapshot["views"][id], "{id} differs from the snapshot");
     }
 
-    // line:... on-demand view parity (a formula line in books/spacex)
-    let line_path = "/api/view?id=line:dcf.wacc.cost_of_equity";
-    let (rls, _, rlb) = http_get(rust_port, line_path).await;
-    let (cls, _, clb) = http_get(cs_port, line_path).await;
-    assert_eq!(rls, 200);
-    assert_eq!(cls, 200);
-    assert_eq!(rlb, clb, "{line_path} mismatch vs C# oracle");
-
-    let (r_miss, _, _) = http_get(rust_port, "/api/view?id=no-such-view").await;
-    let (c_miss, _, _) = http_get(cs_port, "/api/view?id=no-such-view").await;
-    assert_eq!(r_miss, 404);
-    assert_eq!(c_miss, 404);
+    // 3. A line no table shows
+    let (status, _, body) =
+        http_get(rust_port, "/api/view?id=line:dcf.wacc.cost_of_equity").await;
+    assert_eq!(status, 200);
+    assert_eq!(body, fs::read_to_string(fixtures.join("server/line-view.json")).unwrap());
+    let (status, _, _) = http_get(rust_port, "/api/view?id=no-such-view").await;
+    assert_eq!(status, 404);
 
     // 4. GET /api/source-image (200, 206 Range, 416, 404)
     let img_rel = "dcf/facts/share-price.png";
@@ -368,36 +334,14 @@ async fn spacex_axum_server_matches_csharp_oracle_and_serves_wwwroot() {
     let (unreg_s, _, _) = http_get(rust_port, "/api/source-image?path=book.yaml").await;
     assert_eq!(unreg_s, 404);
 
-    // 5. POST /api/cell parity (200 + 404)
-    let (r_cs, _, r_cb) = http_request(
-        rust_port,
-        "POST",
-        "/api/cell?line=dcf.equity_value&column=Value",
-        &[],
-    )
-    .await;
-    let (c_cs, _, c_cb) = http_request(
-        cs_port,
-        "POST",
-        "/api/cell?line=dcf.equity_value&column=Value",
-        &[],
-    )
-    .await;
-    assert_eq!(r_cs, 200);
-    assert_eq!(c_cs, 200);
-    assert_eq!(r_cb, c_cb, "POST /api/cell JSON mismatch vs C# oracle");
-
-    let (r_c404, _, _) = http_request(
-        rust_port,
-        "POST",
-        "/api/cell?line=missing&column=Value",
-        &[],
-    )
-    .await;
-    let (c_c404, _, _) =
-        http_request(cs_port, "POST", "/api/cell?line=missing&column=Value", &[]).await;
-    assert_eq!(r_c404, 404);
-    assert_eq!(c_c404, 404);
+    // 5. POST /api/cell
+    let (status, _, body) =
+        http_request(rust_port, "POST", "/api/cell?line=dcf.equity_value&column=Value", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(body, fs::read(fixtures.join("server/cell.json")).unwrap());
+    let (status, _, _) =
+        http_request(rust_port, "POST", "/api/cell?line=missing&column=Value", &[]).await;
+    assert_eq!(status, 404);
 
     // 6. GET /api/export/{xlsx,html} returns 200 with attachment filename
     let (xs, xh, xb) = http_request(rust_port, "GET", "/api/export/xlsx", &[]).await;

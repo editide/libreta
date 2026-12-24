@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+'equity_value[2025]' is not presented by view 'dcf'. Columns for this line: Value

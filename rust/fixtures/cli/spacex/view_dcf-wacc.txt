@@ -1,0 +1,34 @@
+exit 0
+[stdout]
+WACC
+weighted average cost of capital
+Scope: dcf.wacc
+
+| Row | Label | Value |
+| --- | --- | --- |
+|  | Beta |  |
+| space_unlevered_beta | Space, Aerospace/Defense | 0.87 |
+| connectivity_unlevered_beta | Connectivity, Telecom (Wireless) | 0.39 |
+| ai_unlevered_beta | AI, Software (Internet) | 1.59 |
+| space_weight | Space weight | 2.9% |
+| connectivity_weight | Connectivity weight | 52.4% |
+| ai_weight | AI weight | 44.8% |
+| unlevered_beta | Unlevered beta | 0.94 |
+| debt_to_equity | Debt to equity | 1.7% |
+| levered_beta | Levered beta | 0.95 |
+|  | Cost of equity |  |
+| risk_free_rate | Risk-free rate | 4.4% |
+| levered_beta | Levered beta | 0.95 |
+| equity_risk_premium | Equity risk premium | 4.4% |
+| cost_of_equity | Cost of equity | 8.7% |
+|  | Cost of debt |  |
+| pre_tax_cost_of_debt | Pre-tax cost of debt | 5.9% |
+| tax_rate | Tax rate | 21.0% |
+| after_tax_cost_of_debt | After-tax cost of debt | 4.6% |
+|  | Capital structure at market value |  |
+| market_value_of_equity | Market value of equity | 2,354,845 |
+| debt_and_finance_leases | Debt and finance leases | 39,364 |
+| equity_weight | Equity weight | 98.4% |
+| debt_weight | Debt weight | 1.6% |
+| wacc | WACC | 8.6% |
+[stderr]

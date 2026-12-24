@@ -1,0 +1,20 @@
+exit 0
+[stdout]
+historical/income-statement             6 passed
+historical/balance-sheet                7 passed
+historical/cash-flow                    6 passed
+historical/segments                     22 passed
+historical/segments/revenue             no checks
+historical/segments/profitability       no checks
+historical/segments/adjusted-ebitda     no checks
+historical/segments/capital-investment  no checks
+historical/segments/cost-detail         no checks
+dcf                                     no checks
+dcf/assumptions                         no checks
+dcf/wacc                                no checks
+dcf/discounted-cash-flow/segments       no checks
+dcf/discounted-cash-flow                no checks
+dcf/terminal-value                      no checks
+
+41 checks in 15 views: 41 passed, 0 failed, 0 views in error, 0 missing lines
+[stderr]

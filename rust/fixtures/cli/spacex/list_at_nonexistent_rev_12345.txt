@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+no revision 'nonexistent_rev_12345'

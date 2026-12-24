@@ -1,0 +1,22 @@
+exit 0
+[stdout]
+Terminal Value
+in millions of USD
+Scope: dcf.terminal_value
+
+| Row | Label | Value |
+| --- | --- | --- |
+| terminal_year_ebit | EBIT, 2035 | 134,106 |
+| perpetual_growth_rate | Perpetual growth rate | 3.5% |
+| dcf.assumptions.tax_rate | Tax rate | 21.0% |
+| terminal_nopat | NOPAT, 2036 | 109,652 |
+| return_on_new_invested_capital | Return on new invested capital | 15.0% |
+| reinvestment_rate | Reinvestment rate | 23.3% |
+| terminal_free_cash_flow | Free cash flow, 2036 | 84,066 |
+| dcf.wacc.wacc | WACC | 8.6% |
+| perpetual_growth_rate | Perpetual growth rate | 3.5% |
+| terminal_value | Terminal value | 1,652,030 |
+| implied_exit_multiple | Terminal value / 2035 Adjusted EBITDA | 7.85x |
+| terminal_value_discount_factor | Discount factor | 0.48 |
+| present_value_of_terminal_value | Present value of terminal value | 786,769 |
+[stderr]

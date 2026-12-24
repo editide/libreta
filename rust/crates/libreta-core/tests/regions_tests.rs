@@ -46,10 +46,6 @@ fn region(x: i32, y: i32, width: i32, height: i32) -> SourceRegion {
     }
 }
 
-fn oracle_bin() -> PathBuf {
-    repo_root().join("src/Libreta/bin/Debug/net10.0/Libreta")
-}
-
 struct RegionBookFixture {
     folder: TempFolder,
 }
@@ -500,91 +496,44 @@ fn rejects_a_path_that_is_not_a_fact_table() {
     );
 }
 
+/// `LIBRETA_RECORD_FIXTURES=<libreta binary>` rewrites the fixtures from that binary's output.
 #[test]
-fn regions_and_region_images_match_csharp_oracle() {
-    let oracle = oracle_bin();
-    if !oracle.exists() {
-        eprintln!(
-            "skipping oracle parity check: {} not found",
-            oracle.display()
-        );
+fn recorded_regions_and_their_crop_match() {
+    let book = ImageBookFixture::new("2024: { x: 1, y: 1, width: 1, height: 1 }", "2024");
+    book.folder.write(
+        "regions.json",
+        r#"{"image": "facts.png", "regions": {"revenue": {"2024": {"x": 40, "y": 20, "width": 20, "height": 10}}}}"#,
+    );
+    let regions = book.path_to("regions.json");
+    let crops = book.path_to("regions");
+    let fixtures = repo_root().join("rust/fixtures/regions");
+
+    if let Some(binary) = std::env::var_os("LIBRETA_RECORD_FIXTURES") {
+        for (command, target) in [("--set-regions", &regions), ("--show-regions", &crops)] {
+            let status = Command::new(&binary)
+                .arg(book.root())
+                .args([command, "facts/facts.yaml"])
+                .arg(target)
+                .status()
+                .unwrap();
+            assert!(status.success(), "{command}");
+        }
+        fs::create_dir_all(&fixtures).unwrap();
+        fs::copy(book.path_to("facts/facts.yaml"), fixtures.join("facts.yaml")).unwrap();
+        fs::copy(crops.join("revenue.2024.png"), fixtures.join("revenue.2024.png")).unwrap();
         return;
     }
 
-    // Compare SourceRegionWriter::write and SourceRegionImages::write against C# CLI oracle.
-    let rust_fix = ImageBookFixture::new("2024: { x: 1, y: 1, width: 1, height: 1 }", "2024");
-    let cs_fix = ImageBookFixture::new("2024: { x: 1, y: 1, width: 1, height: 1 }", "2024");
+    SourceRegionWriter::write(book.root(), "facts/facts.yaml", regions.to_str().unwrap()).unwrap();
+    let images = SourceRegionImages::write(book.root(), "facts/facts.yaml", &crops).unwrap();
 
-    let json = r#"{
-  "image": "facts.png",
-  "regions": {
-    "revenue": { "2024": { "x": 40, "y": 20, "width": 20, "height": 10 } }
-  }
-}"#;
-    rust_fix.folder.write("regions.json", json);
-    cs_fix.folder.write("regions.json", json);
-
-    SourceRegionWriter::write(
-        rust_fix.root(),
-        "facts/facts.yaml",
-        rust_fix.path_to("regions.json").to_str().unwrap(),
-    )
-    .unwrap();
-
-    let set_out = Command::new(&oracle)
-        .args([
-            cs_fix.root().to_str().unwrap(),
-            "--set-regions",
-            "facts/facts.yaml",
-            cs_fix.path_to("regions.json").to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        set_out.status.success(),
-        "oracle --set-regions failed: {}",
-        String::from_utf8_lossy(&set_out.stderr)
-    );
-
-    let rust_yaml = fs::read_to_string(rust_fix.path_to("facts/facts.yaml")).unwrap();
-    let cs_yaml = fs::read_to_string(cs_fix.path_to("facts/facts.yaml")).unwrap();
-    assert_eq!(rust_yaml, cs_yaml, "YAML edit mismatch vs C# oracle");
-
-    let rust_imgs = SourceRegionImages::write(
-        rust_fix.root(),
-        "facts/facts.yaml",
-        &rust_fix.path_to("regions"),
-    )
-    .unwrap();
-    let show_out = Command::new(&oracle)
-        .args([
-            cs_fix.root().to_str().unwrap(),
-            "--show-regions",
-            "facts/facts.yaml",
-            cs_fix.path_to("regions").to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        show_out.status.success(),
-        "oracle --show-regions failed: {}",
-        String::from_utf8_lossy(&show_out.stderr)
-    );
-
-    let rust_crop = ImageReader::open(rust_imgs[0].file.as_ref().unwrap())
-        .unwrap()
-        .decode()
-        .unwrap()
-        .to_rgba8();
-    let cs_crop = ImageReader::open(cs_fix.path_to("regions/revenue.2024.png"))
-        .unwrap()
-        .decode()
-        .unwrap()
-        .to_rgba8();
-    assert_eq!(rust_crop.dimensions(), cs_crop.dimensions());
     assert_eq!(
-        rust_crop.as_raw(),
-        cs_crop.as_raw(),
-        "cropped PNG pixel mismatch vs C# oracle"
+        fs::read_to_string(book.path_to("facts/facts.yaml")).unwrap().replace("\r\n", "\n"),
+        fs::read_to_string(fixtures.join("facts.yaml")).unwrap().replace("\r\n", "\n")
     );
+    let pixels = |path: &Path| ImageReader::open(path).unwrap().decode().unwrap().to_rgba8();
+    let crop = pixels(Path::new(images[0].file.as_ref().unwrap()));
+    let expected = pixels(&fixtures.join("revenue.2024.png"));
+    assert_eq!(crop.dimensions(), expected.dimensions());
+    assert!(crop.as_raw() == expected.as_raw(), "the crop's pixels differ");
 }

@@ -1,3 +1,5 @@
+mod golden;
+
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -22,10 +24,6 @@ fn repo_root() -> PathBuf {
         .parent()
         .unwrap()
         .to_path_buf()
-}
-
-fn oracle_bin() -> PathBuf {
-    repo_root().join("src/Libreta/bin/Debug/net10.0/Libreta")
 }
 
 struct TempFolder {
@@ -94,19 +92,6 @@ fn run_cli(cwd: &Path, args: &[&str]) -> (i32, String, String) {
         .current_dir(cwd)
         .output()
         .expect("failed to execute libreta binary");
-    (
-        out.status.code().unwrap_or(-1),
-        String::from_utf8(out.stdout).unwrap(),
-        String::from_utf8(out.stderr).unwrap(),
-    )
-}
-
-fn run_oracle(cwd: &Path, args: &[&str]) -> (i32, String, String) {
-    let out: Output = Command::new(oracle_bin())
-        .args(args)
-        .current_dir(cwd)
-        .output()
-        .expect("failed to execute C# oracle binary");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8(out.stdout).unwrap(),
@@ -829,11 +814,7 @@ fn lines_wildcards_dedup_names_and_error_routing() {
 }
 
 #[test]
-fn real_world_edge_cases_match_csharp_oracle() {
-    if !oracle_bin().exists() {
-        return;
-    }
-
+fn inherited_formats_formula_only_folders_and_comparisons_match() {
     // 1. formats.yaml above book root stopping at .git + unquoted leading-zero cik + formula-only folder + .NET "R" edge values
     let ws = TempFolder::new();
     ws.mkdir(".git");
@@ -864,23 +845,16 @@ fn real_world_edge_cases_match_csharp_oracle() {
     let book_path = ws.path_to("book");
     let book_arg = book_path.to_str().unwrap();
 
-    for args in [
-        vec![book_arg, "--list", "--json"],
-        vec![book_arg, "--view", "view_a", "--json"],
-        vec![book_arg, "--lines", "--json"],
-        vec![book_arg, "--check", "--verbose", "--json"],
+    for (name, args) in [
+        ("edge/list", vec![book_arg, "--list", "--json"]),
+        ("edge/view", vec![book_arg, "--view", "view_a", "--json"]),
+        ("edge/lines", vec![book_arg, "--lines", "--json"]),
+        ("edge/check", vec![book_arg, "--check", "--verbose", "--json"]),
     ] {
-        let (rc_r, out_r, err_r) = run_cli(&ws.root, &args);
-        let (rc_c, out_c, err_c) = run_oracle(&ws.root, &args);
-        assert_eq!(
-            rc_r, rc_c,
-            "exit mismatch for {args:?}: r_err={err_r} c_err={err_c}"
-        );
-        assert_eq!(out_r, out_c, "stdout mismatch for {args:?}");
-        assert_eq!(err_r, err_c, "stderr mismatch for {args:?}");
+        golden::assert_matches(name, &ws.root, &args, &[(book_arg, "<BOOK>")]);
     }
 
-    // 2. Headings + child books (books:: wildcard + comparison view) match C# oracle
+    // 2. Headings + child books (books:: wildcard + comparison view)
     let comp = TempFolder::new();
     comp.write(
         "book.yaml",
@@ -910,18 +884,11 @@ fn real_world_edge_cases_match_csharp_oracle() {
     );
 
     let comp_arg = comp.root.to_str().unwrap();
-    for args in [
-        vec![comp_arg, "--list", "--json"],
-        vec![comp_arg, "--view", "comps", "--json"],
-        vec![comp_arg, "--check", "--json"],
+    for (name, args) in [
+        ("comparison/list", vec![comp_arg, "--list", "--json"]),
+        ("comparison/view", vec![comp_arg, "--view", "comps", "--json"]),
+        ("comparison/check", vec![comp_arg, "--check", "--json"]),
     ] {
-        let (rc_r, out_r, err_r) = run_cli(&comp.root, &args);
-        let (rc_c, out_c, err_c) = run_oracle(&comp.root, &args);
-        assert_eq!(
-            rc_r, rc_c,
-            "exit mismatch for {args:?}: r_err={err_r} c_err={err_c}"
-        );
-        assert_eq!(out_r, out_c, "stdout mismatch for {args:?}");
-        assert_eq!(err_r, err_c, "stderr mismatch for {args:?}");
+        golden::assert_matches(name, &comp.root, &args, &[(comp_arg, "<BOOK>")]);
     }
 }

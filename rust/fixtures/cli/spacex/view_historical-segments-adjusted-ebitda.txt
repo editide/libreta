@@ -1,0 +1,36 @@
+exit 0
+[stdout]
+Adjusted EBITDA Reconciliation
+in millions of USD
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Space |  |  |  |  |  |  |
+| historical.segments.space_operating_income | Operating income (loss) | (1) | 21 | (657) | (439) | (1,204) | (1,422) |
+| historical.segments.space_depreciation_and_amortization | Depreciation and amortization | 571 | 637 | 757 | 308 | 324 | 773 |
+| historical.segments.space_share_based_compensation | Share-based compensation | 427 | 472 | 515 | 233 | 324 | 606 |
+| historical.segments.space_restructuring_charges | Restructuring charges | - | - | - | - | - | - |
+| historical.segments.space_impairment | Impairment | - | 24 | 38 | 29 | - | 9 |
+| historical.segments.space_adjusted_ebitda | Segment Adjusted EBITDA | 997 | 1,154 | 653 | 131 | (556) | (34) |
+|  | Connectivity |  |  |  |  |  |  |
+| historical.segments.connectivity_operating_income | Operating income | 469 | 2,006 | 4,423 | 1,956 | 2,844 | 5,311 |
+| historical.segments.connectivity_depreciation_and_amortization | Depreciation and amortization | 884 | 1,508 | 2,376 | 1,078 | 1,588 | 2,886 |
+| historical.segments.connectivity_share_based_compensation | Share-based compensation | 249 | 296 | 369 | 166 | 252 | 455 |
+| historical.segments.connectivity_restructuring_charges | Restructuring charges | - | - | - | - | - | - |
+| historical.segments.connectivity_impairment | Impairment | - | 39 | - | - | - | - |
+| historical.segments.connectivity_adjusted_ebitda | Segment Adjusted EBITDA | 1,602 | 3,849 | 7,168 | 3,200 | 4,684 | 8,652 |
+|  | AI |  |  |  |  |  |  |
+| historical.segments.ai_operating_income | Operating loss | (3,973) | (1,561) | (6,355) | (2,460) | (3,726) | (7,621) |
+| historical.segments.ai_depreciation_and_amortization | Depreciation and amortization | 1,180 | 1,679 | 3,568 | 1,584 | 3,378 | 5,362 |
+| historical.segments.ai_share_based_compensation | Share-based compensation | 3 | 16 | 1,063 | 295 | 894 | 1,662 |
+| historical.segments.ai_restructuring_charges | Restructuring charges | 237 | 213 | 487 | 194 | (9) | 284 |
+| historical.segments.ai_impairment | Impairment | 3,775 | - | - | - | - | - |
+| historical.segments.ai_adjusted_ebitda | Segment Adjusted EBITDA | 1,222 | 347 | (1,237) | (387) | 537 | (313) |
+|  | Total reportable segments |  |  |  |  |  |  |
+| historical.segments.total_operating_income | Operating income (loss) | (3,505) | 466 | (2,589) | (943) | (2,086) | (3,732) |
+| historical.segments.total_depreciation_and_amortization | Depreciation and amortization | 2,635 | 3,824 | 6,701 | 2,970 | 5,290 | 9,021 |
+| historical.segments.total_share_based_compensation | Share-based compensation | 679 | 784 | 1,947 | 694 | 1,470 | 2,723 |
+| historical.segments.total_restructuring_charges | Restructuring charges | 237 | 213 | 487 | 194 | (9) | 284 |
+| historical.segments.total_impairment | Impairment | 3,775 | 63 | 38 | 29 | - | 9 |
+| historical.segments.total_adjusted_ebitda | Segment Adjusted EBITDA | 3,821 | 5,350 | 6,584 | 2,944 | 4,665 | 8,305 |
+[stderr]

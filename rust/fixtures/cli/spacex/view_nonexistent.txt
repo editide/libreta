@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+Unknown view 'nonexistent'. Run with --list to list all views.

@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+{"view":"historical/segments/revenue","line":"historical.segments.space_revenue_growth","column":"2023","label":"Space revenue growth","kind":"formula","units":"percent","display":"","unresolved":true,"formula":"space_revenue / prior(space_revenue) - 1","calculation":"3,557 ÷ ? − 1","inputs":[{"line":"historical.segments.space_revenue","column":"2023","label":"Space revenue","display":"3,557"},{"line":"historical.segments.space_revenue","label":"Space revenue","view":"historical/segments","missing":"no period before 2023"}]}
+[stderr]

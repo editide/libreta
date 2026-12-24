@@ -1,0 +1,56 @@
+exit 0
+[stdout]
+WACC
+weighted average cost of capital
+Scope: dcf.wacc
+
+| Row | Label | Value |
+| --- | --- | --- |
+|  | Beta |  |
+| space_unlevered_beta | Space, Aerospace/Defense | 0.87 |
+| connectivity_unlevered_beta | Connectivity, Telecom (Wireless) | 0.39 |
+| ai_unlevered_beta | AI, Software (Internet) | 1.59 |
+| space_weight | Space weight | 2.9% |
+| connectivity_weight | Connectivity weight | 52.4% |
+| ai_weight | AI weight | 44.8% |
+| unlevered_beta | Unlevered beta | 0.94 |
+| debt_to_equity | Debt to equity | 1.7% |
+| levered_beta | Levered beta | 0.95 |
+|  | Cost of equity |  |
+| risk_free_rate | Risk-free rate | 4.4% |
+| levered_beta | Levered beta | 0.95 |
+| equity_risk_premium | Equity risk premium | 4.4% |
+| cost_of_equity | Cost of equity | 8.7% |
+|  | Cost of debt |  |
+| pre_tax_cost_of_debt | Pre-tax cost of debt | 5.9% |
+| tax_rate | Tax rate | 21.0% |
+| after_tax_cost_of_debt | After-tax cost of debt | 4.6% |
+|  | Capital structure at market value |  |
+| market_value_of_equity | Market value of equity | 2,354,845 |
+| debt_and_finance_leases | Debt and finance leases | 39,364 |
+| equity_weight | Equity weight | 98.4% |
+| debt_weight | Debt weight | 1.6% |
+| wacc | WACC | 8.6% |
+
+---
+
+Terminal Value
+in millions of USD
+Scope: dcf.terminal_value
+
+| Row | Label | Value |
+| --- | --- | --- |
+| terminal_year_ebit | EBIT, 2035 | 134,106 |
+| perpetual_growth_rate | Perpetual growth rate | 3.5% |
+| dcf.assumptions.tax_rate | Tax rate | 21.0% |
+| terminal_nopat | NOPAT, 2036 | 109,652 |
+| return_on_new_invested_capital | Return on new invested capital | 15.0% |
+| reinvestment_rate | Reinvestment rate | 23.3% |
+| terminal_free_cash_flow | Free cash flow, 2036 | 84,066 |
+| dcf.wacc.wacc | WACC | 8.6% |
+| perpetual_growth_rate | Perpetual growth rate | 3.5% |
+| terminal_value | Terminal value | 1,652,030 |
+| implied_exit_multiple | Terminal value / 2035 Adjusted EBITDA | 7.85x |
+| terminal_value_discount_factor | Discount factor | 0.48 |
+| present_value_of_terminal_value | Present value of terminal value | 786,769 |
+[stderr]

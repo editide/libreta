@@ -1,0 +1,31 @@
+exit 0
+[stdout]
+Assumptions
+forecast drivers
+Scope: dcf.assumptions
+
+| Row | Label | Space | Connectivity | AI | Company |
+| --- | --- | --- | --- | --- | --- |
+|  | Revenue |  |  |  |  |
+| revenue_growth_first_year | Growth, 2026 | 15.0% | 50.0% | 250.0% |  |
+| revenue_growth_long_run | Growth, long run | 12.0% | 8.0% | 8.0% |  |
+| revenue_growth_fade | Fade | 80.0% | 85.0% | 55.0% |  |
+|  | Segment Adjusted EBITDA margin |  |  |  |  |
+| adjusted_ebitda_margin_first_year | Margin, 2026 | (25.0%) | 62.0% | 30.0% |  |
+| adjusted_ebitda_margin_long_run | Margin, long run | 45.0% | 70.0% | 55.0% |  |
+| adjusted_ebitda_margin_fade | Fade | 70.0% | 70.0% | 70.0% |  |
+|  | Capital expenditures per dollar of revenue |  |  |  |  |
+| capital_intensity_first_year | Intensity, 2026 | 1.20x | 0.36x | 5.00x |  |
+| capital_intensity_long_run | Intensity, long run | 0.10x | 0.15x | 0.25x |  |
+| capital_intensity_fade | Fade | 70.0% | 80.0% | 50.0% |  |
+|  | Share-based compensation as % of revenue |  |  |  |  |
+| share_based_compensation_first_year | 2026 |  |  |  | 10.0% |
+| share_based_compensation_long_run | Long run |  |  |  | 3.0% |
+| share_based_compensation_fade | Fade |  |  |  | 80.0% |
+|  | Reinvestment and taxes |  |  |  |  |
+| depreciation_rate | Depreciation as % of property, plant, and equipment |  |  |  | 20.0% |
+| working_capital_as_percent_of_incremental_revenue | Working capital as % of incremental revenue |  |  |  | (10.0%) |
+| tax_rate | Tax rate |  |  |  | 21.0% |
+| net_operating_loss_utilization_limit | Net operating loss utilization limit |  |  |  | 80.0% |
+| federal_net_operating_loss_carryforwards | Federal NOLs at December 31, 2025 |  |  |  | 9,728 |
+[stderr]

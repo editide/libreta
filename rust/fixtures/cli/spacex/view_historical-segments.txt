@@ -1,0 +1,44 @@
+exit 0
+[stdout]
+Segments
+in millions of USD
+Scope: historical.segments
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Revenue |  |  |  |  |  |  |
+| space_revenue | Space | 3,557 | 3,796 | 4,086 | 1,611 | 1,581 | 4,056 |
+| connectivity_revenue | Connectivity | 3,869 | 7,599 | 11,387 | 5,062 | 7,548 | 13,873 |
+| ai_revenue | AI | 2,961 | 2,620 | 3,201 | 1,465 | 3,379 | 5,115 |
+| total_revenue | Total reportable segments | 10,387 | 14,015 | 18,674 | 8,138 | 12,508 | 23,044 |
+| total_revenue_growth | Revenue growth |  | 34.9% | 33.2% |  | 53.7% |  |
+|  | Operating income (loss) |  |  |  |  |  |  |
+| space_operating_income | Space | (1) | 21 | (657) | (439) | (1,204) | (1,422) |
+| connectivity_operating_income | Connectivity | 469 | 2,006 | 4,423 | 1,956 | 2,844 | 5,311 |
+| ai_operating_income | AI | (3,973) | (1,561) | (6,355) | (2,460) | (3,726) | (7,621) |
+| total_operating_income | Total reportable segments | (3,505) | 466 | (2,589) | (943) | (2,086) | (3,732) |
+| space_operating_margin | Space margin | (0.0%) | 0.6% | (16.1%) | (27.3%) | (76.2%) | (35.1%) |
+| connectivity_operating_margin | Connectivity margin | 12.1% | 26.4% | 38.8% | 38.6% | 37.7% | 38.3% |
+| ai_operating_margin | AI margin | (134.2%) | (59.6%) | (198.5%) | (167.9%) | (110.3%) | (149.0%) |
+| total_operating_margin | Total operating margin | (33.7%) | 3.3% | (13.9%) | (11.6%) | (16.7%) | (16.2%) |
+|  | Segment Adjusted EBITDA |  |  |  |  |  |  |
+| space_adjusted_ebitda | Space | 997 | 1,154 | 653 | 131 | (556) | (34) |
+| connectivity_adjusted_ebitda | Connectivity | 1,602 | 3,849 | 7,168 | 3,200 | 4,684 | 8,652 |
+| ai_adjusted_ebitda | AI | 1,222 | 347 | (1,237) | (387) | 537 | (313) |
+| total_adjusted_ebitda | Total reportable segments | 3,821 | 5,350 | 6,584 | 2,944 | 4,665 | 8,305 |
+| space_adjusted_ebitda_margin | Space margin | 28.0% | 30.4% | 16.0% | 8.1% | (35.2%) | (0.8%) |
+| connectivity_adjusted_ebitda_margin | Connectivity margin | 41.4% | 50.7% | 62.9% | 63.2% | 62.1% | 62.4% |
+| ai_adjusted_ebitda_margin | AI margin | 41.3% | 13.2% | (38.6%) | (26.4%) | 15.9% | (6.1%) |
+| total_adjusted_ebitda_margin | Total Adjusted EBITDA margin | 36.8% | 38.2% | 35.3% | 36.2% | 37.3% | 36.0% |
+|  | Capital investment |  |  |  |  |  |  |
+| space_capital_expenditures | Space | 1,497 | 2,032 | 3,832 | 1,705 | 2,226 | 4,353 |
+| connectivity_capital_expenditures | Connectivity | 2,455 | 3,498 | 4,178 | 1,944 | 2,699 | 4,933 |
+| ai_capital_expenditures | AI | 463 | 5,633 | 12,727 | 3,316 | 23,551 | 32,962 |
+| total_capital_expenditures | Total reportable segments | 4,415 | 11,163 | 20,737 | 6,965 | 28,476 | 42,248 |
+| space_capital_intensity | Space capital intensity | 0.42x | 0.54x | 0.94x | 1.06x | 1.41x | 1.07x |
+| connectivity_capital_intensity | Connectivity capital intensity | 0.63x | 0.46x | 0.37x | 0.38x | 0.36x | 0.36x |
+| ai_capital_intensity | AI capital intensity | 0.16x | 2.15x | 3.98x | 2.26x | 6.97x | 6.44x |
+| total_capital_intensity | Total capital intensity | 0.43x | 0.80x | 1.11x | 0.86x | 2.28x | 1.83x |
+
+Checks: 22 passed, 0 failed
+[stderr]

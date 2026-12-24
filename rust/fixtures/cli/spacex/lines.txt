@@ -1,0 +1,312 @@
+exit 0
+[stdout]
+dcf.assumptions.adjusted_ebitda_margin_fade  Space 70.0%, Connectivity 70.0%, AI 70.0%
+dcf.assumptions.adjusted_ebitda_margin_first_year  Space (25.0%), Connectivity 62.0%, AI 30.0%
+dcf.assumptions.adjusted_ebitda_margin_long_run  Space 45.0%, Connectivity 70.0%, AI 55.0%
+dcf.assumptions.capital_intensity_fade  Space 70.0%, Connectivity 80.0%, AI 50.0%
+dcf.assumptions.capital_intensity_first_year  Space 1.20x, Connectivity 0.36x, AI 5.00x
+dcf.assumptions.capital_intensity_long_run  Space 0.10x, Connectivity 0.15x, AI 0.25x
+dcf.assumptions.depreciation_rate  Value 20.0%
+dcf.assumptions.federal_net_operating_loss_carryforwards  Value 9,728
+dcf.assumptions.net_operating_loss_utilization_limit  Value 80.0%
+dcf.assumptions.revenue_growth_fade  Space 80.0%, Connectivity 85.0%, AI 55.0%
+dcf.assumptions.revenue_growth_first_year  Space 15.0%, Connectivity 50.0%, AI 250.0%
+dcf.assumptions.revenue_growth_long_run  Space 12.0%, Connectivity 8.0%, AI 8.0%
+dcf.assumptions.share_based_compensation_fade  Value 80.0%
+dcf.assumptions.share_based_compensation_first_year  Value 10.0%
+dcf.assumptions.share_based_compensation_long_run  Value 3.0%
+dcf.assumptions.tax_rate  Value 21.0%
+dcf.assumptions.working_capital_as_percent_of_incremental_revenue  Value (10.0%)
+dcf.basic_shares_outstanding  Value 13,176
+dcf.cash_and_marketable_securities  Value 100,009
+dcf.class_a_option_exercise_price  Value $27.65
+dcf.class_a_options  Value 134
+dcf.class_a_restricted_stock_units  Value 128
+dcf.class_a_restricted_stock_units_granted_after_march  Value 24
+dcf.class_a_shares_outstanding  Value 7,607
+dcf.class_b_option_exercise_price  Value $8.22
+dcf.class_b_options  Value 358
+dcf.class_b_restricted_stock_units  Value 1
+dcf.class_b_shares_outstanding  Value 5,569
+dcf.debt_and_finance_leases  Value 39,364
+dcf.diluted_shares  Value 13,782
+dcf.dilutive_options  Value 453
+dcf.discounted_cash_flow.adjusted_ebitda  2026E 12,776, 2027E 25,721, 2028E 44,018, 2029E 65,705, 2030E 88,680, 2031E 111,933, 2032E 135,389, 2033E 159,374, 2034E 184,280, 2035E 210,438
+dcf.discounted_cash_flow.adjusted_ebitda_margin  2026E 38.7%, 2027E 45.2%, 2028E 49.4%, 2029E 52.6%, 2030E 55.0%, 2031E 56.8%, 2032E 58.2%, 2033E 59.2%, 2034E 60.0%, 2035E 60.7%
+dcf.discounted_cash_flow.capital_expenditures  2026E 67,805, 2027E 83,387, 2028E 83,931, 2029E 76,248, 2030E 68,447, 2031E 64,114, 2032E 63,492, 2033E 65,716, 2034E 69,917, 2035E 75,495
+dcf.discounted_cash_flow.cash_flow_after_valuation_date  2026E (28,682), 2027E (60,168), 2028E (43,362), 2029E (15,621), 2030E 11,819, 2031E 31,168, 2032E 50,033, 2033E 66,554, 2034E 81,958, 2035E 97,109
+dcf.discounted_cash_flow.cash_taxes  2026E -, 2027E -, 2028E -, 2029E 444, 2030E 2,587, 2031E 9,794, 2032E 14,172, 2033E 18,713, 2034E 23,375, 2035E 28,162
+dcf.discounted_cash_flow.change_in_net_working_capital  2026E (1,431), 2027E (2,395), 2028E (3,209), 2029E (3,593), 2030E (3,639), 2031E (3,580), 2032E (3,564), 2033E (3,635), 2034E (3,785), 2035E (3,997)
+dcf.discounted_cash_flow.depreciation_and_amortization  2026E 15,301, 2027E 27,360, 2028E 38,620, 2029E 46,914, 2030E 52,001, 2031E 54,857, 2032E 56,646, 2033E 58,237, 2034E 60,153, 2035E 62,664
+dcf.discounted_cash_flow.discount_factor  2026E 0.98, 2027E 0.92, 2028E 0.85, 2029E 0.78, 2030E 0.72, 2031E 0.66, 2032E 0.61, 2033E 0.56, 2034E 0.52, 2035E 0.48
+dcf.discounted_cash_flow.discount_period  2026E 0.25, 2027E 1.00, 2028E 2.01, 2029E 3.00, 2030E 4.00, 2031E 5.00, 2032E 6.01, 2033E 7.00, 2034E 8.00, 2035E 9.00
+dcf.discounted_cash_flow.ebit  2026E (5,823), 2027E (6,535), 2028E (1,261), 2029E 10,564, 2030E 27,213, 2031E 46,640, 2032E 67,488, 2033E 89,112, 2034E 111,312, 2035E 134,106
+dcf.discounted_cash_flow.forecast_year  2026E 1, 2027E 2, 2028E 3, 2029E 4, 2030E 5, 2031E 6, 2032E 7, 2033E 8, 2034E 9, 2035E 10
+dcf.discounted_cash_flow.net_operating_loss_carryforwards  2026E 15,551, 2027E 22,086, 2028E 23,347, 2029E 14,895, 2030E -, 2031E -, 2032E -, 2033E -, 2034E -, 2035E -
+dcf.discounted_cash_flow.net_operating_loss_used  2026E -, 2027E -, 2028E -, 2029E 8,451, 2030E 14,895, 2031E -, 2032E -, 2033E -, 2034E -, 2035E -
+dcf.discounted_cash_flow.nopat  2026E (5,823), 2027E (6,535), 2028E (1,261), 2029E 10,121, 2030E 24,626, 2031E 36,845, 2032E 53,315, 2033E 70,398, 2034E 87,936, 2035E 105,944
+dcf.discounted_cash_flow.period_end  2026E Dec 31, 2026, 2027E Dec 31, 2027, 2028E Dec 31, 2028, 2029E Dec 31, 2029, 2030E Dec 31, 2030, 2031E Dec 31, 2031, 2032E Dec 31, 2032, 2033E Dec 31, 2033, 2034E Dec 31, 2034, 2035E Dec 31, 2035
+dcf.discounted_cash_flow.present_value_of_unlevered_free_cash_flow  2026E (28,093), 2027E (55,395), 2028E (36,759), 2029E (12,196), 2030E 8,498, 2031E 20,639, 2032E 30,505, 2033E 37,370, 2034E 42,382, 2035E 46,248
+dcf.discounted_cash_flow.property_plant_and_equipment  2026E 95,106, 2027E 151,134, 2028E 196,445, 2029E 225,779, 2030E 242,226, 2031E 251,483, 2032E 258,329, 2033E 265,808, 2034E 275,571, 2035E 288,402
+dcf.discounted_cash_flow.revenue  2026E 32,983, 2027E 56,932, 2028E 89,027, 2029E 124,953, 2030E 161,344, 2031E 197,146, 2032E 232,787, 2033E 269,135, 2034E 306,989, 2035E 346,955
+dcf.discounted_cash_flow.revenue_growth  2026E 76.6%, 2027E 72.6%, 2028E 56.4%, 2029E 40.4%, 2030E 29.1%, 2031E 22.2%, 2032E 18.1%, 2033E 15.6%, 2034E 14.1%, 2035E 13.0%
+dcf.discounted_cash_flow.segments.ai_adjusted_ebitda  2026E 3,361, 2027E 10,129, 2028E 20,925, 2029E 33,690, 2030E 46,276, 2031E 57,658, 2032E 67,774, 2033E 76,976, 2034E 85,682, 2035E 94,246, actual_2025 (1,237), actual_ltm (313)
+dcf.discounted_cash_flow.segments.ai_adjusted_ebitda_margin  2026E 30.0%, 2027E 37.5%, 2028E 42.8%, 2029E 46.4%, 2030E 49.0%, 2031E 50.8%, 2032E 52.1%, 2033E 52.9%, 2034E 53.6%, 2035E 54.0%, actual_2025 (38.6%), actual_ltm (6.1%)
+dcf.discounted_cash_flow.segments.ai_capital_expenditures  2026E 56,018, 2027E 70,906, 2028E 70,361, 2029E 61,230, 2030E 51,650, 2031E 45,224, 2032E 42,209, 2033E 41,745, 2034E 42,962, 2035E 45,259, actual_2025 12,727, actual_ltm 32,962
+dcf.discounted_cash_flow.segments.ai_capital_intensity  2026E 5.00x, 2027E 2.62x, 2028E 1.44x, 2029E 0.84x, 2030E 0.55x, 2031E 0.40x, 2032E 0.32x, 2033E 0.29x, 2034E 0.27x, 2035E 0.26x, actual_2025 3.98x, actual_ltm 6.44x
+dcf.discounted_cash_flow.segments.ai_revenue  2026E 11,204, 2027E 27,012, 2028E 48,946, 2029E 72,569, 2030E 94,445, 2031E 113,504, 2032E 130,187, 2033E 145,399, 2034E 159,977, 2035E 174,558, actual_2025 3,201, actual_ltm 5,115
+dcf.discounted_cash_flow.segments.ai_revenue_growth  2026E 250.0%, 2027E 141.1%, 2028E 81.2%, 2029E 48.3%, 2030E 30.1%, 2031E 20.2%, 2032E 14.7%, 2033E 11.7%, 2034E 10.0%, 2035E 9.1%, actual_2025 22.2%
+dcf.discounted_cash_flow.segments.connectivity_adjusted_ebitda  2026E 10,590, 2027E 15,807, 2028E 22,438, 2029E 30,555, 2030E 40,185, 2031E 51,319, 2032E 63,927, 2033E 77,966, 2034E 93,391, 2035E 110,166, actual_2025 7,168, actual_ltm 8,652
+dcf.discounted_cash_flow.segments.connectivity_adjusted_ebitda_margin  2026E 62.0%, 2027E 64.4%, 2028E 66.1%, 2029E 67.3%, 2030E 68.1%, 2031E 68.7%, 2032E 69.1%, 2033E 69.3%, 2034E 69.5%, 2035E 69.7%, actual_2025 62.9%, actual_ltm 62.4%
+dcf.discounted_cash_flow.segments.connectivity_capital_expenditures  2026E 6,149, 2027E 7,805, 2028E 9,657, 2029E 11,699, 2030E 13,931, 2031E 16,356, 2032E 18,981, 2033E 21,817, 2034E 24,877, 2035E 28,173, actual_2025 4,178, actual_ltm 4,933
+dcf.discounted_cash_flow.segments.connectivity_capital_intensity  2026E 0.36x, 2027E 0.32x, 2028E 0.28x, 2029E 0.26x, 2030E 0.24x, 2031E 0.22x, 2032E 0.21x, 2033E 0.19x, 2034E 0.19x, 2035E 0.18x, actual_2025 0.37x, actual_ltm 0.36x
+dcf.discounted_cash_flow.segments.connectivity_revenue  2026E 17,080, 2027E 24,545, 2028E 33,956, 2029E 45,431, 2030E 59,026, 2031E 74,748, 2032E 92,568, 2033E 112,438, 2034E 134,301, 2035E 158,109, actual_2025 11,387, actual_ltm 13,873
+dcf.discounted_cash_flow.segments.connectivity_revenue_growth  2026E 50.0%, 2027E 43.7%, 2028E 38.3%, 2029E 33.8%, 2030E 29.9%, 2031E 26.6%, 2032E 23.8%, 2033E 21.5%, 2034E 19.4%, 2035E 17.7%, actual_2025 49.8%
+dcf.discounted_cash_flow.segments.space_adjusted_ebitda  2026E (1,175), 2027E (215), 2028E 655, 2029E 1,459, 2030E 2,219, 2031E 2,956, 2032E 3,688, 2033E 4,433, 2034E 5,207, 2035E 6,026, actual_2025 653, actual_ltm (34)
+dcf.discounted_cash_flow.segments.space_adjusted_ebitda_margin  2026E (25.0%), 2027E (4.0%), 2028E 10.7%, 2029E 21.0%, 2030E 28.2%, 2031E 33.2%, 2032E 36.8%, 2033E 39.2%, 2034E 41.0%, 2035E 42.2%, actual_2025 16.0%, actual_ltm (0.8%)
+dcf.discounted_cash_flow.segments.space_capital_expenditures  2026E 5,639, 2027E 4,677, 2028E 3,913, 2029E 3,319, 2030E 2,866, 2031E 2,534, 2032E 2,301, 2033E 2,153, 2034E 2,077, 2035E 2,063, actual_2025 3,832, actual_ltm 4,353
+dcf.discounted_cash_flow.segments.space_capital_intensity  2026E 1.20x, 2027E 0.87x, 2028E 0.64x, 2029E 0.48x, 2030E 0.36x, 2031E 0.28x, 2032E 0.23x, 2033E 0.19x, 2034E 0.16x, 2035E 0.14x, actual_2025 0.94x, actual_ltm 1.07x
+dcf.discounted_cash_flow.segments.space_revenue  2026E 4,699, 2027E 5,376, 2028E 6,124, 2029E 6,953, 2030E 7,873, 2031E 8,895, 2032E 10,032, 2033E 11,299, 2034E 12,712, 2035E 14,288, actual_2025 4,086, actual_ltm 4,056
+dcf.discounted_cash_flow.segments.space_revenue_growth  2026E 15.0%, 2027E 14.4%, 2028E 13.9%, 2029E 13.5%, 2030E 13.2%, 2031E 13.0%, 2032E 12.8%, 2033E 12.6%, 2034E 12.5%, 2035E 12.4%, actual_2025 7.6%
+dcf.discounted_cash_flow.segments.total_adjusted_ebitda  2026E 12,776, 2027E 25,721, 2028E 44,018, 2029E 65,705, 2030E 88,680, 2031E 111,933, 2032E 135,389, 2033E 159,374, 2034E 184,280, 2035E 210,438, actual_2025 6,584, actual_ltm 8,305
+dcf.discounted_cash_flow.segments.total_adjusted_ebitda_margin  2026E 38.7%, 2027E 45.2%, 2028E 49.4%, 2029E 52.6%, 2030E 55.0%, 2031E 56.8%, 2032E 58.2%, 2033E 59.2%, 2034E 60.0%, 2035E 60.7%, actual_2025 35.3%, actual_ltm 36.0%
+dcf.discounted_cash_flow.segments.total_capital_expenditures  2026E 67,805, 2027E 83,387, 2028E 83,931, 2029E 76,248, 2030E 68,447, 2031E 64,114, 2032E 63,492, 2033E 65,716, 2034E 69,917, 2035E 75,495, actual_2025 20,737, actual_ltm 42,248
+dcf.discounted_cash_flow.segments.total_capital_intensity  2026E 2.06x, 2027E 1.46x, 2028E 0.94x, 2029E 0.61x, 2030E 0.42x, 2031E 0.33x, 2032E 0.27x, 2033E 0.24x, 2034E 0.23x, 2035E 0.22x, actual_2025 1.11x, actual_ltm 1.83x
+dcf.discounted_cash_flow.segments.total_revenue  2026E 32,983, 2027E 56,932, 2028E 89,027, 2029E 124,953, 2030E 161,344, 2031E 197,146, 2032E 232,787, 2033E 269,135, 2034E 306,989, 2035E 346,955, actual_2025 18,674, actual_ltm 23,044
+dcf.discounted_cash_flow.segments.total_revenue_growth  2026E 76.6%, 2027E 72.6%, 2028E 56.4%, 2029E 40.4%, 2030E 29.1%, 2031E 22.2%, 2032E 18.1%, 2033E 15.6%, 2034E 14.1%, 2035E 13.0%, actual_2025 33.2%
+dcf.discounted_cash_flow.share_based_compensation  2026E 3,298, 2027E 4,896, 2028E 6,659, 2029E 8,227, 2030E 9,466, 2031E 10,436, 2032E 11,255, 2033E 12,025, 2034E 12,815, 2035E 13,668
+dcf.discounted_cash_flow.unlevered_free_cash_flow  2026E (56,896), 2027E (60,168), 2028E (43,362), 2029E (15,621), 2030E 11,819, 2031E 31,168, 2032E 50,033, 2033E 66,554, 2034E 81,958, 2035E 97,109
+dcf.discounted_cash_flow.year_fraction  2026E 0.50, 2027E 1.00, 2028E 1.00, 2029E 1.00, 2030E 1.00, 2031E 1.00, 2032E 1.00, 2033E 1.00, 2034E 1.00, 2035E 1.00
+dcf.enterprise_value  Value 839,968
+dcf.equity_value  Value 900,613
+dcf.market_capitalization  Value 2,354,845
+dcf.market_enterprise_value  Value 2,294,200
+dcf.premium_to_share_price  Value (61.8%)
+dcf.present_value_of_forecast_cash_flows  Value 53,199
+dcf.present_value_of_terminal_value  Value 786,769
+dcf.restricted_stock_units  Value 153
+dcf.share_price  Value $170.86
+dcf.terminal_value.implied_exit_multiple  Value 7.85x
+dcf.terminal_value.perpetual_growth_rate  Value 3.5%
+dcf.terminal_value.present_value_of_terminal_value  Value 786,769
+dcf.terminal_value.reinvestment_rate  Value 23.3%
+dcf.terminal_value.return_on_new_invested_capital  Value 15.0%
+dcf.terminal_value.terminal_free_cash_flow  Value 84,066
+dcf.terminal_value.terminal_nopat  Value 109,652
+dcf.terminal_value.terminal_value  Value 1,652,030
+dcf.terminal_value.terminal_value_discount_factor  Value 0.48
+dcf.terminal_value.terminal_year_ebit  Value 134,106
+dcf.terminal_value_share_of_enterprise_value  Value 93.7%
+dcf.valuation_date  Value Jun 30, 2026
+dcf.value_per_share  Value $65.35
+dcf.wacc.after_tax_cost_of_debt  Value 4.6%
+dcf.wacc.ai_unlevered_beta  Value 1.59
+dcf.wacc.ai_weight  Value 44.8%
+dcf.wacc.connectivity_unlevered_beta  Value 0.39
+dcf.wacc.connectivity_weight  Value 52.4%
+dcf.wacc.cost_of_equity  Value 8.7%
+dcf.wacc.debt_and_finance_leases  Value 39,364
+dcf.wacc.debt_to_equity  Value 1.7%
+dcf.wacc.debt_weight  Value 1.6%
+dcf.wacc.equity_risk_premium  Value 4.4%
+dcf.wacc.equity_weight  Value 98.4%
+dcf.wacc.levered_beta  Value 0.95
+dcf.wacc.market_value_of_equity  Value 2,354,845
+dcf.wacc.pre_tax_cost_of_debt  Value 5.9%
+dcf.wacc.risk_free_rate  Value 4.4%
+dcf.wacc.space_unlevered_beta  Value 0.87
+dcf.wacc.space_weight  Value 2.9%
+dcf.wacc.tax_rate  Value 21.0%
+dcf.wacc.unlevered_beta  Value 0.94
+dcf.wacc.wacc  Value 8.6%
+historical.balance_sheet.accounts_payable  2024 4,413, 2025 11,792, Jun 2026 8,243
+historical.balance_sheet.accounts_receivable  2024 1,052, 2025 1,579, Jun 2026 3,596
+historical.balance_sheet.accrued_expenses_and_other_current_liabilities  2024 1,508, 2025 2,569, Jun 2026 2,377
+historical.balance_sheet.accumulated_deficit  2024 32,098, 2025 37,035, Jun 2026 41,852
+historical.balance_sheet.accumulated_other_comprehensive_income  2024 1,093, 2025 1,898, Jun 2026 1,719
+historical.balance_sheet.additional_paid_in_capital  2024 35,865, 2025 37,706, Jun 2026 167,344
+historical.balance_sheet.cash_and_cash_equivalents  2024 11,385, 2025 24,747, Jun 2026 93,522
+historical.balance_sheet.class_a_common_stock  2024 2, 2025 3, Jun 2026 7
+historical.balance_sheet.class_b_common_stock  2024 1, 2025 1, Jun 2026 6
+historical.balance_sheet.class_c_common_stock  2024 0, 2025 0, Jun 2026 -
+historical.balance_sheet.class_d_common_stock  2024 -, 2025 -, Jun 2026 -
+historical.balance_sheet.current_ratio  2024 1.37x, 2025 1.45x, Jun 2026 5.12x
+historical.balance_sheet.debt_and_finance_leases_current  2024 372, 2025 928, Jun 2026 2,525
+historical.balance_sheet.debt_and_finance_leases_noncurrent  2024 13,421, 2025 21,968, Jun 2026 36,839
+historical.balance_sheet.deferred_revenue_current  2024 5,498, 2025 6,111, Jun 2026 7,977
+historical.balance_sheet.deferred_revenue_noncurrent  2024 4,681, 2025 6,005, Jun 2026 6,309
+historical.balance_sheet.deferred_tax_assets  2024 696, 2025 141, Jun 2026 354
+historical.balance_sheet.digital_assets  2024 1,749, 2025 1,637, Jun 2026 1,098
+historical.balance_sheet.finance_lease_right_of_use_assets  2024 1,686, 2025 1,260, Jun 2026 1,118
+historical.balance_sheet.goodwill  2024 11,129, 2025 11,809, Jun 2026 11,645
+historical.balance_sheet.intangible_assets_net  2024 2,211, 2025 1,548, Jun 2026 1,318
+historical.balance_sheet.inventory  2024 2,003, 2025 2,416, Jun 2026 2,718
+historical.balance_sheet.marketable_securities  2024 800, 2025 -, Jun 2026 6,487
+historical.balance_sheet.net_debt  2024 1,608, 2025 (1,851), Jun 2026 (60,645)
+historical.balance_sheet.other_assets  2024 2,336, 2025 2,130, Jun 2026 3,454
+historical.balance_sheet.other_liabilities  2024 1,365, 2025 1,381, Jun 2026 1,276
+historical.balance_sheet.preferred_stock  2024 -, 2025 -, Jun 2026 -
+historical.balance_sheet.prepaid_expenses_and_other_current_assets  2024 868, 2025 2,210, Jun 2026 1,724
+historical.balance_sheet.property_plant_and_equipment_net  2024 21,147, 2025 42,602, Jun 2026 65,736
+historical.balance_sheet.redeemable_convertible_preferred_stock  2024 20,941, 2025 38,752, Jun 2026 -
+historical.balance_sheet.tangible_book_value  2024 (8,477), 2025 (10,784), Jun 2026 114,261
+historical.balance_sheet.total_assets  2024 57,062, 2025 92,079, Jun 2026 192,770
+historical.balance_sheet.total_assets_growth  2025 61.4%
+historical.balance_sheet.total_capitalization  2024 39,597, 2025 64,221, Jun 2026 166,588
+historical.balance_sheet.total_current_assets  2024 16,108, 2025 30,952, Jun 2026 108,047
+historical.balance_sheet.total_current_liabilities  2024 11,791, 2025 21,400, Jun 2026 21,122
+historical.balance_sheet.total_debt  2024 13,793, 2025 22,896, Jun 2026 39,364
+historical.balance_sheet.total_liabilities  2024 31,258, 2025 50,754, Jun 2026 65,546
+historical.balance_sheet.total_liabilities_preferred_and_equity  2024 57,062, 2025 92,079, Jun 2026 192,770
+historical.balance_sheet.total_shareholders_equity  2024 4,863, 2025 2,573, Jun 2026 127,224
+historical.balance_sheet.working_capital  2024 4,317, 2025 9,552, Jun 2026 86,925
+historical.cash_flow.amortization_of_debt_discount_and_issuance_costs  2023 212, 2024 84, 2025 93
+historical.cash_flow.capex_coverage  2023 1.02x, 2024 0.52x, 2025 0.33x
+historical.cash_flow.capital_expenditures  2023 4,415, 2024 11,163, 2025 20,737
+historical.cash_flow.capitalized_interest  2023 -, 2024 -, 2025 (169)
+historical.cash_flow.cash_and_restricted_cash_beginning_of_year  2023 4,617, 2024 4,690, 2025 11,501
+historical.cash_flow.cash_and_restricted_cash_end_of_year  2023 4,690, 2024 11,501, 2025 25,124
+historical.cash_flow.cash_paid_for_income_taxes_net  2023 45, 2024 134, 2025 154
+historical.cash_flow.cash_paid_for_interest_net_of_capitalized  2023 1,365, 2024 1,500, 2025 1,476
+historical.cash_flow.change_in_accounts_payable  2023 220, 2024 472, 2025 709
+historical.cash_flow.change_in_accounts_receivable  2023 345, 2024 (347), 2025 (543)
+historical.cash_flow.change_in_deferred_revenue  2023 1,695, 2024 1,876, 2025 1,929
+historical.cash_flow.change_in_inventory  2023 (72), 2024 (309), 2025 (413)
+historical.cash_flow.change_in_operating_lease_liabilities_net  2023 (15), 2024 (37), 2025 (56)
+historical.cash_flow.change_in_other_liabilities  2023 (208), 2024 346, 2025 1,136
+historical.cash_flow.change_in_prepaid_expenses_and_other_assets  2023 41, 2024 (328), 2025 (673)
+historical.cash_flow.deferred_income_taxes  2023 (409), 2024 (675), 2025 626
+historical.cash_flow.depreciation_and_amortization  2023 2,635, 2024 3,824, 2025 6,701
+historical.cash_flow.effect_of_exchange_rate_changes_on_cash  2023 (2), 2024 1, 2025 63
+historical.cash_flow.external_funding_of_the_shortfall  2023 347, 2024 5,020, 2025 12,790
+historical.cash_flow.free_cash_flow  2023 105, 2024 (5,387), 2025 (13,952)
+historical.cash_flow.impairment_and_loss_on_disposal_of_fixed_assets  2023 36, 2024 135, 2025 88
+historical.cash_flow.intangible_asset_impairment  2023 3,775, 2024 -, 2025 -
+historical.cash_flow.investments_in_unconsolidated_affiliates  2023 -, 2024 -, 2025 (86)
+historical.cash_flow.maturities_of_marketable_securities  2023 2,731, 2024 3,712, 2025 548
+historical.cash_flow.net_cash_from_debt  2023 (112), 2024 (231), 2025 8,836
+historical.cash_flow.net_cash_from_equity  2023 534, 2024 12,061, 2025 17,514
+historical.cash_flow.net_cash_from_financing_activities  2023 422, 2024 11,830, 2025 26,350
+historical.cash_flow.net_cash_from_investing_activities  2023 (4,867), 2024 (10,796), 2025 (19,575)
+historical.cash_flow.net_cash_from_operating_activities  2023 4,520, 2024 5,776, 2025 6,785
+historical.cash_flow.net_change_in_cash  2023 73, 2024 6,811, 2025 13,623
+historical.cash_flow.net_income  2023 (4,628), 2024 791, 2025 (4,937)
+historical.cash_flow.operating_cash_flow_growth  2024 27.8%, 2025 17.5%
+historical.cash_flow.other_investing_activities_net  2023 19, 2024 4, 2025 (95)
+historical.cash_flow.other_operating_adjustments  2023 214, 2024 115, 2025 66
+historical.cash_flow.payment_of_debt_issuance_costs  2023 -, 2024 -, 2025 (66)
+historical.cash_flow.payments_for_repurchase_of_stock  2023 (170), 2024 (1,021), 2025 (1,125)
+historical.cash_flow.principal_repayments_on_finance_leases  2023 -, 2024 (154), 2025 (295)
+historical.cash_flow.proceeds_from_debt_and_other_financing_obligations  2023 -, 2024 -, 2025 16,055
+historical.cash_flow.proceeds_from_employee_equity_award_plans  2023 141, 2024 224, 2025 328
+historical.cash_flow.proceeds_from_issuance_of_capital_stock  2023 774, 2024 13,101, 2025 18,807
+historical.cash_flow.proceeds_from_product_rebates  2023 -, 2024 -, 2025 118
+historical.cash_flow.proceeds_from_sales_of_marketable_securities  2023 333, 2024 193, 2025 1,457
+historical.cash_flow.property_plant_and_equipment_in_accounts_payable  2023 505, 2024 2,481, 2025 7,088
+historical.cash_flow.purchases_of_marketable_securities  2023 (3,535), 2024 (3,542), 2025 (611)
+historical.cash_flow.purchases_of_property_plant_and_equipment  2023 (4,415), 2024 (11,163), 2025 (20,737)
+historical.cash_flow.repayments_on_debt_and_other_financing_obligations  2023 (112), 2024 (77), 2025 (6,858)
+historical.cash_flow.share_based_compensation  2023 679, 2024 784, 2025 1,947
+historical.cash_flow.share_based_compensation_capitalized_in_property_plant_and_equipment  2023 108, 2024 132, 2025 154
+historical.cash_flow.taxes_paid_for_net_share_settlement  2023 (211), 2024 (243), 2025 (496)
+historical.cash_flow.total_share_based_compensation  2023 787, 2024 916, 2025 2,101
+historical.cash_flow.unrealized_gain_loss_on_digital_assets  2023 -, 2024 (955), 2025 112
+historical.income_statement.adjusted_ebitda  2023 3,821, 2024 5,350, 2025 6,584, H1 2025 2,944, H1 2026 4,665, cagr 31.3%, ltm 8,305
+historical.income_statement.adjusted_ebitda_margin  2023 36.8%, 2024 38.2%, 2025 35.3%, H1 2025 36.2%, H1 2026 37.3%, ltm 36.0%
+historical.income_statement.cost_of_revenue  2023 6,110, 2024 7,996, 2025 9,451, H1 2025 4,244, H1 2026 5,883, cagr 24.4%, ltm 11,090
+historical.income_statement.earnings_per_share_basic  2023 ($1.68), 2024 $0.01, 2025 ($1.69), H1 2025 ($0.53), H1 2026 ($1.12), cagr 0.3%, ltm ($2.28)
+historical.income_statement.earnings_per_share_diluted  2023 ($1.68), 2024 $0.00, 2025 ($1.69), cagr 0.3%
+historical.income_statement.earnings_withheld_from_common  2023 -, 2024 773, 2025 -, H1 2025 -, H1 2026 671, ltm 671
+historical.income_statement.gross_margin  2023 41.2%, 2024 42.9%, 2025 49.4%, H1 2025 47.8%, H1 2026 53.0%, ltm 51.9%
+historical.income_statement.gross_profit  2023 4,277, 2024 6,019, 2025 9,223, H1 2025 3,894, H1 2026 6,625, cagr 46.8%, ltm 11,954
+historical.income_statement.impairment  2023 3,775, 2024 63, 2025 38, H1 2025 29, H1 2026 -, cagr (90.0%), ltm 9
+historical.income_statement.income_tax_expense  2023 (363), 2024 (549), 2025 718, H1 2025 152, H1 2026 29, ltm 595
+historical.income_statement.interest_expense  2023 1,693, 2024 1,580, 2025 1,945, H1 2025 858, H1 2026 1,293, cagr 7.2%, ltm 2,380
+historical.income_statement.interest_income  2023 249, 2024 371, 2025 492, H1 2025 215, H1 2026 553, cagr 40.6%, ltm 830
+historical.income_statement.net_income  2023 (4,628), 2024 791, 2025 (4,937), H1 2025 (1,536), H1 2026 (4,817), ltm (8,218)
+historical.income_statement.net_income_attributable_to_shareholders_basic  2023 (4,628), 2024 18, 2025 (4,937), H1 2025 (1,536), H1 2026 (5,488), cagr 3.3%, ltm (8,889)
+historical.income_statement.net_income_attributable_to_shareholders_diluted  2023 (4,628), 2024 21, 2025 (4,937), cagr 3.3%
+historical.income_statement.net_margin  2023 (44.6%), 2024 5.6%, 2025 (26.4%), H1 2025 (18.9%), H1 2026 (38.5%), ltm (35.7%)
+historical.income_statement.operating_income  2023 (3,505), 2024 466, 2025 (2,589), H1 2025 (943), H1 2026 (2,086), ltm (3,732)
+historical.income_statement.operating_margin  2023 (33.7%), 2024 3.3%, 2025 (13.9%), H1 2025 (11.6%), H1 2026 (16.7%), ltm (16.2%)
+historical.income_statement.other_income_expense_net  2023 (42), 2024 985, 2025 (177), H1 2025 202, H1 2026 (1,962), ltm (2,341)
+historical.income_statement.pretax_income  2023 (4,991), 2024 242, 2025 (4,219), H1 2025 (1,384), H1 2026 (4,788), ltm (7,623)
+historical.income_statement.research_and_development  2023 2,105, 2024 3,464, 2025 8,643, H1 2025 3,515, H1 2026 7,062, cagr 102.6%, ltm 12,190
+historical.income_statement.restructuring_charges  2023 237, 2024 213, 2025 487, H1 2025 194, H1 2026 (9), cagr 43.3%, ltm 284
+historical.income_statement.revenue  2023 10,387, 2024 14,015, 2025 18,674, H1 2025 8,138, H1 2026 12,508, cagr 34.1%, ltm 23,044
+historical.income_statement.revenue_growth  2024 34.9%, 2025 33.2%, H1 2026 53.7%
+historical.income_statement.selling_general_and_administrative  2023 1,665, 2024 1,813, 2025 2,644, H1 2025 1,099, H1 2026 1,658, cagr 26.0%, ltm 3,203
+historical.income_statement.total_costs_and_expenses  2023 13,892, 2024 13,549, 2025 21,263, H1 2025 9,081, H1 2026 14,594, cagr 23.7%, ltm 26,776
+historical.income_statement.weighted_average_shares_basic  2023 2,759, 2024 2,848, 2025 2,926, H1 2025 2,902, H1 2026 4,879, cagr 3.0%, ltm 4,903
+historical.income_statement.weighted_average_shares_diluted  2023 2,759, 2024 9,956, 2025 2,926, cagr 3.0%
+historical.segments.ai_adjusted_ebitda  2023 1,222, 2024 347, 2025 (1,237), H1 2025 (387), H1 2026 537, ltm (313)
+historical.segments.ai_adjusted_ebitda_margin  2023 41.3%, 2024 13.2%, 2025 (38.6%), H1 2025 (26.4%), H1 2026 15.9%, ltm (6.1%)
+historical.segments.ai_capital_expenditures  2023 463, 2024 5,633, 2025 12,727, H1 2025 3,316, H1 2026 23,551, ltm 32,962
+historical.segments.ai_capital_intensity  2023 0.16x, 2024 2.15x, 2025 3.98x, H1 2025 2.26x, H1 2026 6.97x, ltm 6.44x
+historical.segments.ai_cost_of_revenue  2023 1,655, 2024 1,687, 2025 2,178, H1 2025 1,002, H1 2026 1,562, ltm 2,738
+historical.segments.ai_depreciation_and_amortization  2023 1,180, 2024 1,679, 2025 3,568, H1 2025 1,584, H1 2026 3,378, ltm 5,362
+historical.segments.ai_impairment  2023 3,775, 2024 -, 2025 -, H1 2025 -, H1 2026 -, ltm -
+historical.segments.ai_operating_income  2023 (3,973), 2024 (1,561), 2025 (6,355), H1 2025 (2,460), H1 2026 (3,726), ltm (7,621)
+historical.segments.ai_operating_margin  2023 (134.2%), 2024 (59.6%), 2025 (198.5%), H1 2025 (167.9%), H1 2026 (110.3%), ltm (149.0%)
+historical.segments.ai_research_and_development  2023 186, 2024 1,176, 2025 5,064, H1 2025 2,030, H1 2026 4,557, ltm 7,591
+historical.segments.ai_restructuring_charges  2023 237, 2024 213, 2025 487, H1 2025 194, H1 2026 (9), ltm 284
+historical.segments.ai_revenue  2023 2,961, 2024 2,620, 2025 3,201, H1 2025 1,465, H1 2026 3,379, ltm 5,115
+historical.segments.ai_revenue_growth  2024 (11.5%), 2025 22.2%, H1 2026 130.6%
+historical.segments.ai_selling_general_and_administrative  2023 1,081, 2024 1,105, 2025 1,827, H1 2025 699, H1 2026 995, ltm 2,123
+historical.segments.ai_share_based_compensation  2023 3, 2024 16, 2025 1,063, H1 2025 295, H1 2026 894, ltm 1,662
+historical.segments.ai_share_of_capital_expenditures  2023 10.5%, 2024 50.5%, 2025 61.4%, H1 2025 47.6%, H1 2026 82.7%, ltm 78.0%
+historical.segments.ai_share_of_revenue  2023 28.5%, 2024 18.7%, 2025 17.1%, H1 2025 18.0%, H1 2026 27.0%, ltm 22.2%
+historical.segments.ai_total_costs_and_expenses  2023 6,934, 2024 4,181, 2025 9,556, H1 2025 3,925, H1 2026 7,105, ltm 12,736
+historical.segments.connectivity_adjusted_ebitda  2023 1,602, 2024 3,849, 2025 7,168, H1 2025 3,200, H1 2026 4,684, ltm 8,652
+historical.segments.connectivity_adjusted_ebitda_margin  2023 41.4%, 2024 50.7%, 2025 62.9%, H1 2025 63.2%, H1 2026 62.1%, ltm 62.4%
+historical.segments.connectivity_capital_expenditures  2023 2,455, 2024 3,498, 2025 4,178, H1 2025 1,944, H1 2026 2,699, ltm 4,933
+historical.segments.connectivity_capital_intensity  2023 0.63x, 2024 0.46x, 2025 0.37x, H1 2025 0.38x, H1 2026 0.36x, ltm 0.36x
+historical.segments.connectivity_cost_of_revenue  2023 2,786, 2024 4,768, 2025 5,921, H1 2025 2,615, H1 2026 3,711, ltm 7,017
+historical.segments.connectivity_depreciation_and_amortization  2023 884, 2024 1,508, 2025 2,376, H1 2025 1,078, H1 2026 1,588, ltm 2,886
+historical.segments.connectivity_impairment  2023 -, 2024 39, 2025 -, H1 2025 -, H1 2026 -, ltm -
+historical.segments.connectivity_operating_income  2023 469, 2024 2,006, 2025 4,423, H1 2025 1,956, H1 2026 2,844, ltm 5,311
+historical.segments.connectivity_operating_margin  2023 12.1%, 2024 26.4%, 2025 38.8%, H1 2025 38.6%, H1 2026 37.7%, ltm 38.3%
+historical.segments.connectivity_research_and_development  2023 381, 2024 453, 2025 575, H1 2025 266, H1 2026 499, ltm 808
+historical.segments.connectivity_restructuring_charges  2023 -, 2024 -, 2025 -, H1 2025 -, H1 2026 -, ltm -
+historical.segments.connectivity_revenue  2023 3,869, 2024 7,599, 2025 11,387, H1 2025 5,062, H1 2026 7,548, ltm 13,873
+historical.segments.connectivity_revenue_growth  2024 96.4%, 2025 49.8%, H1 2026 49.1%
+historical.segments.connectivity_selling_general_and_administrative  2023 233, 2024 333, 2025 468, H1 2025 225, H1 2026 494, ltm 737
+historical.segments.connectivity_share_based_compensation  2023 249, 2024 296, 2025 369, H1 2025 166, H1 2026 252, ltm 455
+historical.segments.connectivity_share_of_capital_expenditures  2023 55.6%, 2024 31.3%, 2025 20.1%, H1 2025 27.9%, H1 2026 9.5%, ltm 11.7%
+historical.segments.connectivity_share_of_revenue  2023 37.2%, 2024 54.2%, 2025 61.0%, H1 2025 62.2%, H1 2026 60.3%, ltm 60.2%
+historical.segments.connectivity_total_costs_and_expenses  2023 3,400, 2024 5,593, 2025 6,964, H1 2025 3,106, H1 2026 4,704, ltm 8,562
+historical.segments.space_adjusted_ebitda  2023 997, 2024 1,154, 2025 653, H1 2025 131, H1 2026 (556), ltm (34)
+historical.segments.space_adjusted_ebitda_margin  2023 28.0%, 2024 30.4%, 2025 16.0%, H1 2025 8.1%, H1 2026 (35.2%), ltm (0.8%)
+historical.segments.space_capital_expenditures  2023 1,497, 2024 2,032, 2025 3,832, H1 2025 1,705, H1 2026 2,226, ltm 4,353
+historical.segments.space_capital_intensity  2023 0.42x, 2024 0.54x, 2025 0.94x, H1 2025 1.06x, H1 2026 1.41x, ltm 1.07x
+historical.segments.space_cost_of_revenue  2023 1,669, 2024 1,541, 2025 1,352, H1 2025 627, H1 2026 610, ltm 1,335
+historical.segments.space_depreciation_and_amortization  2023 571, 2024 637, 2025 757, H1 2025 308, H1 2026 324, ltm 773
+historical.segments.space_impairment  2023 -, 2024 24, 2025 38, H1 2025 29, H1 2026 -, ltm 9
+historical.segments.space_operating_income  2023 (1), 2024 21, 2025 (657), H1 2025 (439), H1 2026 (1,204), ltm (1,422)
+historical.segments.space_operating_margin  2023 (0.0%), 2024 0.6%, 2025 (16.1%), H1 2025 (27.3%), H1 2026 (76.2%), ltm (35.1%)
+historical.segments.space_research_and_development  2023 1,538, 2024 1,835, 2025 3,004, H1 2025 1,219, H1 2026 2,006, ltm 3,791
+historical.segments.space_restructuring_charges  2023 -, 2024 -, 2025 -, H1 2025 -, H1 2026 -, ltm -
+historical.segments.space_revenue  2023 3,557, 2024 3,796, 2025 4,086, H1 2025 1,611, H1 2026 1,581, ltm 4,056
+historical.segments.space_revenue_growth  2024 6.7%, 2025 7.6%, H1 2026 (1.9%)
+historical.segments.space_selling_general_and_administrative  2023 351, 2024 375, 2025 349, H1 2025 175, H1 2026 169, ltm 343
+historical.segments.space_share_based_compensation  2023 427, 2024 472, 2025 515, H1 2025 233, H1 2026 324, ltm 606
+historical.segments.space_share_of_capital_expenditures  2023 33.9%, 2024 18.2%, 2025 18.5%, H1 2025 24.5%, H1 2026 7.8%, ltm 10.3%
+historical.segments.space_share_of_revenue  2023 34.2%, 2024 27.1%, 2025 21.9%, H1 2025 19.8%, H1 2026 12.6%, ltm 17.6%
+historical.segments.space_total_costs_and_expenses  2023 3,558, 2024 3,775, 2025 4,743, H1 2025 2,050, H1 2026 2,785, ltm 5,478
+historical.segments.total_adjusted_ebitda  2023 3,821, 2024 5,350, 2025 6,584, H1 2025 2,944, H1 2026 4,665, ltm 8,305
+historical.segments.total_adjusted_ebitda_margin  2023 36.8%, 2024 38.2%, 2025 35.3%, H1 2025 36.2%, H1 2026 37.3%, ltm 36.0%
+historical.segments.total_capital_expenditures  2023 4,415, 2024 11,163, 2025 20,737, H1 2025 6,965, H1 2026 28,476, ltm 42,248
+historical.segments.total_capital_intensity  2023 0.43x, 2024 0.80x, 2025 1.11x, H1 2025 0.86x, H1 2026 2.28x, ltm 1.83x
+historical.segments.total_cost_of_revenue  2023 6,110, 2024 7,996, 2025 9,451, H1 2025 4,244, H1 2026 5,883, ltm 11,090
+historical.segments.total_depreciation_and_amortization  2023 2,635, 2024 3,824, 2025 6,701, H1 2025 2,970, H1 2026 5,290, ltm 9,021
+historical.segments.total_impairment  2023 3,775, 2024 63, 2025 38, H1 2025 29, H1 2026 -, ltm 9
+historical.segments.total_operating_income  2023 (3,505), 2024 466, 2025 (2,589), H1 2025 (943), H1 2026 (2,086), ltm (3,732)
+historical.segments.total_operating_margin  2023 (33.7%), 2024 3.3%, 2025 (13.9%), H1 2025 (11.6%), H1 2026 (16.7%), ltm (16.2%)
+historical.segments.total_research_and_development  2023 2,105, 2024 3,464, 2025 8,643, H1 2025 3,515, H1 2026 7,062, ltm 12,190
+historical.segments.total_restructuring_charges  2023 237, 2024 213, 2025 487, H1 2025 194, H1 2026 (9), ltm 284
+historical.segments.total_revenue  2023 10,387, 2024 14,015, 2025 18,674, H1 2025 8,138, H1 2026 12,508, ltm 23,044
+historical.segments.total_revenue_growth  2024 34.9%, 2025 33.2%, H1 2026 53.7%
+historical.segments.total_selling_general_and_administrative  2023 1,665, 2024 1,813, 2025 2,644, H1 2025 1,099, H1 2026 1,658, ltm 3,203
+historical.segments.total_share_based_compensation  2023 679, 2024 784, 2025 1,947, H1 2025 694, H1 2026 1,470, ltm 2,723
+historical.segments.total_total_costs_and_expenses  2023 13,892, 2024 13,549, 2025 21,263, H1 2025 9,081, H1 2026 14,594, ltm 26,776
+[stderr]
