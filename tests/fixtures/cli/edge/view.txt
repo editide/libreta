@@ -1,4 +1,4 @@
-exit 1
+exit 0
 [stdout]
+{"id":"view_a","title":"View A","columns":[{"name":"2024","label":"2024"},{"name":"2025","label":"2025"}],"rows":[{"name":"view_a.zero_neg","label":"Zero neg","kind":"fact","units":"millions","exact":["-0","-1E-05"],"display":["0.0","(0.0)"]},{"name":"view_a.big","label":"Big","kind":"fact","units":"millions","exact":["0.0001","10000000000000000"],"display":["0.0","10,000,000,000,000,000.0"]},{"name":"view_a.huge","label":"Huge","kind":"fact","units":"millions","exact":["1E+17","123"],"display":["100,000,000,000,000,000.0","123.0"]}],"checks":[],"sensitivities":[]}
 [stderr]
-Navigation references unknown view: Head

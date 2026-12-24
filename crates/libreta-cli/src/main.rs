@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use libreta_core::docs;
 use libreta_core::{
-    BookDiscovery, CellLink, CellPage, Error, full_path, relative_path, resolve_assets_dir,
-    to_json_terminal,
+    BookDiscovery, CALCULATION_STACK, CellLink, CellPage, Error, full_path, relative_path,
+    resolve_assets_dir, to_json_terminal,
 };
 use libreta_server::{
     BookStore, Browser, InstanceRegistry, LibretaServer, ServerInstance, Viewers, post_cell,
@@ -18,6 +18,15 @@ use serde::Deserialize;
 use crate::cli::CommandLineOptions;
 
 fn main() -> ExitCode {
+    std::thread::Builder::new()
+        .stack_size(CALCULATION_STACK)
+        .spawn(run)
+        .expect("start the main thread")
+        .join()
+        .unwrap_or(ExitCode::from(101))
+}
+
+fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run_cli(&args) {
         Ok(code) => ExitCode::from(code as u8),
@@ -109,7 +118,10 @@ fn run_cli(args: &[String]) -> libreta_core::Result<i32> {
         }
     }
 
-    let rt = tokio::runtime::Runtime::new()?;
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .thread_stack_size(CALCULATION_STACK)
+        .build()?;
     rt.block_on(async move {
         let server = match LibretaServer::bind(
             Arc::clone(&store),

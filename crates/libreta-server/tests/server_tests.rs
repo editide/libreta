@@ -26,12 +26,15 @@ fn rust_cli_bin() -> PathBuf {
     if let Ok(exe) = std::env::current_exe()
         && let Some(target_dir) = exe.parent().and_then(|p| p.parent())
     {
-        let candidate = target_dir.join("libreta");
+        let candidate = target_dir.join(format!("libreta{}", std::env::consts::EXE_SUFFIX));
         if candidate.is_file() {
             return candidate;
         }
     }
-    repo_root().join("target/debug/libreta")
+    repo_root().join(format!(
+        "target/debug/libreta{}",
+        std::env::consts::EXE_SUFFIX
+    ))
 }
 
 fn pick_free_port() -> u16 {

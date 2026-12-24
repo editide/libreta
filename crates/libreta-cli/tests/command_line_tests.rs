@@ -389,6 +389,7 @@ fn book_discovery_finds_within_three_levels_and_cli_reports_zero_or_multiple() {
     let (code2, _, err2) = run_cli(&multi.root, &["--list"]);
     assert_eq!(code2, 1);
     assert!(err2.contains("several books under"));
+    let err2 = err2.replace('\\', "/");
     assert!(err2.contains("books/alpha") && err2.contains("books/beta"));
 
     // Explicit missing book.yaml
@@ -819,7 +820,7 @@ fn inherited_formats_formula_only_folders_and_comparisons_match() {
     ws.write("formats.yaml", "formats:\n  millions:\n    decimals: 1\n");
     ws.write(
         "book/book.yaml",
-        "name: Edge\nshort_name: EDGE\nidentifiers:\n  cik: 0000946581\nnavigation:\n  - Head:\n      - view_a\n",
+        "name: Edge\nshort_name: EDGE\nidentifiers:\n  cik: 0000946581\nnavigation:\n  - heading: Head\n    children:\n      - view_a\n",
     );
     ws.write(
         "book/view_a/facts/a.csv",
@@ -859,7 +860,7 @@ fn inherited_formats_formula_only_folders_and_comparisons_match() {
     let comp = TempFolder::new();
     comp.write(
         "book.yaml",
-        "name: Comps\nshort_name: CMPS\nnavigation:\n  - Section:\n      - comps\n      - book: alpha\n      - book: beta\nbooks:\n  - id: alpha\n    path: children/alpha\n  - id: beta\n    path: children/beta\n",
+        "name: Comps\nshort_name: CMPS\nnavigation:\n  - heading: Section\n    children:\n      - comps\n      - book: alpha\n      - book: beta\nbooks:\n  - id: alpha\n    path: children/alpha\n  - id: beta\n    path: children/beta\n",
     );
     for (id, val) in [("alpha", "100"), ("beta", "300")] {
         comp.write(
@@ -871,17 +872,21 @@ fn inherited_formats_formula_only_folders_and_comparisons_match() {
             &format!("line_item,2025\nrev,{val}\n"),
         );
         comp.write(
+            &format!("children/{id}/m/facts/f.yaml"),
+            "table:\n  title: F\n",
+        );
+        comp.write(
             &format!("children/{id}/m/view.yaml"),
             "title: Metrics\ncolumns: [2025]\nrows:\n  - line: rev\n",
         );
     }
     comp.write(
-        "comps/formulas.yaml",
-        "formulas:\n  total_rev:\n    formula: sum(books::m.rev)\n",
+        "comps/total/m/formulas.yaml",
+        "formulas:\n  rev:\n    formula: sum(books::m.rev[\"2025\"])\n",
     );
     comp.write(
         "comps/view.yaml",
-        "title: Comps\nrows:\n  - book: alpha\n  - book: beta\n  - space: compact\n  - line: total_rev\n    column: \"2025\"\ncolumns:\n  - line: m.rev\n    column: \"2025\"\n    label: Rev\n",
+        "title: Comps\nrows:\n  - book: alpha\n  - book: beta\n  - space: compact\n  - scope: total\n    style: total\ncolumns:\n  - line: m.rev\n    column: \"2025\"\n    label: Rev\n",
     );
 
     let comp_arg = comp.root.to_str().unwrap();

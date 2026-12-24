@@ -108,6 +108,10 @@ impl InstanceRegistry {
 }
 
 fn local_data_dir() -> PathBuf {
+    #[cfg(windows)]
+    if let Some(folder) = std::env::var_os("LOCALAPPDATA").filter(|folder| !folder.is_empty()) {
+        return PathBuf::from(folder);
+    }
     if let Ok(xdg) = std::env::var("XDG_DATA_HOME")
         && !xdg.is_empty()
         && Path::new(&xdg).is_absolute()
@@ -153,15 +157,41 @@ fn process_alive(pid: u32) -> bool {
     if pid == 0 || pid > i32::MAX as u32 {
         return false;
     }
-    let stat_path = format!("/proc/{pid}/stat");
-    if let Ok(stat) = fs::read_to_string(&stat_path) {
-        if let Some(rparen) = stat.rfind(')') {
-            let state = stat[rparen + 1..].trim_start().chars().next();
-            return !matches!(state, Some('Z') | Some('X'));
-        }
-        return true;
+    #[cfg(target_os = "linux")]
+    if let Ok(stat) = fs::read_to_string(format!("/proc/{pid}/stat"))
+        && let Some((_, state)) = stat.rsplit_once(')')
+        && state.trim_start().starts_with(['Z', 'X'])
+    {
+        return false;
     }
-    false
+    process_exists(pid)
+}
+
+#[cfg(unix)]
+fn process_exists(pid: u32) -> bool {
+    // SAFETY: signal 0 only checks that the process exists.
+    let sent = unsafe { libc::kill(pid as libc::pid_t, 0) } == 0;
+    sent || io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
+}
+
+#[cfg(windows)]
+fn process_exists(pid: u32) -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, STILL_ACTIVE};
+    use windows_sys::Win32::System::Threading::{
+        GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+
+    // SAFETY: the handle is checked before use and closed once.
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if process.is_null() {
+            return false;
+        }
+        let mut code = 0;
+        let read = GetExitCodeProcess(process, &mut code) != 0;
+        CloseHandle(process);
+        read && code == STILL_ACTIVE as u32
+    }
 }
 
 fn try_delete(path: &Path) {

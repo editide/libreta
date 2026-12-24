@@ -31,6 +31,19 @@ pub fn assert_matches(name: &str, cwd: &Path, args: &[&str], replacements: &[(&s
     .replace("\r\n", "\n");
     for (text, placeholder) in replacements {
         actual = actual.replace(text, placeholder);
+        if cfg!(windows) {
+            let path = format!("{placeholder}\\");
+            actual = actual
+                .split_inclusive('\n')
+                .map(|line| {
+                    if line.contains(&path) {
+                        line.replace('\\', "/")
+                    } else {
+                        line.to_string()
+                    }
+                })
+                .collect();
+        }
     }
 
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))

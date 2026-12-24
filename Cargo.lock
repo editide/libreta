@@ -954,12 +954,14 @@ dependencies = [
  "chrono",
  "flate2",
  "indexmap",
+ "libc",
  "libreta-core",
  "notify",
  "serde",
  "serde_json",
  "tokio",
  "tokio-stream",
+ "windows-sys",
 ]
 
 [[package]]

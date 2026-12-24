@@ -248,6 +248,7 @@ impl Drop for BookStore {
 
 fn spawn_debounce_thread(inner: Arc<BookStoreInner>) {
     std::thread::Builder::new()
+        .stack_size(libreta_core::CALCULATION_STACK)
         .name("libreta-store-debounce".to_string())
         .spawn(move || {
             let mut guard = inner.debounce_state.lock().unwrap();

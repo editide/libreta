@@ -62,3 +62,7 @@ pub use view::{LINE_PREFIX, View};
 pub use xlsx_export::{
     CONTENT_TYPE as XLSX_CONTENT_TYPE, export_xlsx_book, export_xlsx_bytes, sheet_name, write_xlsx,
 };
+
+/// The stack a thread that calculates a book needs. Formulas recurse through the lines they read, and Windows gives a
+/// main thread only 1 MB.
+pub const CALCULATION_STACK: usize = 64 * 1024 * 1024;
