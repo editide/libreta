@@ -71,7 +71,7 @@ public class Formatter
 
   private static UnitPayload Payload(FormatSpec spec)
   {
-    return new UnitPayload(spec.Scale, spec.Prefix, spec.Suffix);
+    return new UnitPayload(spec.Scale, spec.Prefix, spec.Suffix, spec.Separator, spec.Decimal);
   }
 
   public bool Defines(string? units)
@@ -89,8 +89,8 @@ public class Formatter
     }
 
     double scaled = amount * spec.Scale;
-    string pattern = (spec.Separator ? "N" : "F") + spec.Decimals;
-    string text = spec.Prefix + Math.Abs(scaled).ToString(pattern, CultureInfo.InvariantCulture) + spec.Suffix;
+    string pattern = (spec.Separator.Length > 0 ? "N" : "F") + spec.Decimals;
+    string text = spec.Prefix + Math.Abs(scaled).ToString(pattern, NumberFormat(spec)) + spec.Suffix;
 
     if (scaled >= 0)
     {
@@ -177,6 +177,8 @@ public class Formatter
         ?? fallback.Decimals,
       Separator = format.Separator ?? defaults.Separator ?? builtIn.Separator ?? builtInDefaults.Separator
         ?? fallback.Separator,
+      Decimal = format.Decimal ?? defaults.Decimal ?? builtIn.Decimal ?? builtInDefaults.Decimal
+        ?? fallback.Decimal,
       Prefix = format.Prefix ?? defaults.Prefix ?? builtIn.Prefix ?? builtInDefaults.Prefix ?? fallback.Prefix,
       Suffix = format.Suffix ?? defaults.Suffix ?? builtIn.Suffix ?? builtInDefaults.Suffix ?? fallback.Suffix,
       Negative = format.Negative ?? defaults.Negative ?? builtIn.Negative ?? builtInDefaults.Negative
@@ -323,11 +325,41 @@ public class Formatter
       BookStructure.PathComparison);
   }
 
+  private static NumberFormatInfo NumberFormat(FormatSpec spec)
+  {
+    if (spec.Separator is "," or "" && spec.Decimal == ".")
+    {
+      return CultureInfo.InvariantCulture.NumberFormat;
+    }
+    var format = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+    format.NumberGroupSeparator = spec.Separator;
+    format.NumberDecimalSeparator = spec.Decimal;
+    return format;
+  }
+
+  private static string? NormalizeSeparator(string? value)
+  {
+    if (value is null)
+    {
+      return null;
+    }
+    if (value.Equals("true", StringComparison.OrdinalIgnoreCase))
+    {
+      return ",";
+    }
+    if (value.Equals("false", StringComparison.OrdinalIgnoreCase))
+    {
+      return "";
+    }
+    return value;
+  }
+
   private static void Apply(FormatSpecOverride format, FormatSpecOverride overrides)
   {
     format.Scale = overrides.Scale ?? format.Scale;
     format.Decimals = overrides.Decimals ?? format.Decimals;
     format.Separator = overrides.Separator ?? format.Separator;
+    format.Decimal = overrides.Decimal ?? format.Decimal;
     format.Prefix = overrides.Prefix ?? format.Prefix;
     format.Suffix = overrides.Suffix ?? format.Suffix;
     format.Negative = overrides.Negative ?? format.Negative;
@@ -351,9 +383,15 @@ public class Formatter
 
   private class FormatSpecOverride
   {
+    private string? separator;
     public double? Scale { get; set; }
     public int? Decimals { get; set; }
-    public bool? Separator { get; set; }
+    public string? Separator
+    {
+      get => separator;
+      set => separator = NormalizeSeparator(value);
+    }
+    public string? Decimal { get; set; }
     public string? Prefix { get; set; }
     public string? Suffix { get; set; }
     public string? Negative { get; set; }

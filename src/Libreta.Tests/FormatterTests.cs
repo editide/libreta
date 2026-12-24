@@ -251,6 +251,47 @@ public class FormatterTests
     formatter.IsRounded("note", 0).ShouldBeFalse();
   }
 
+  [Fact]
+  public void FormatsCustomThousandsAndDecimalSeparators()
+  {
+    // Arrange
+    using var folder = new TempFolder();
+    folder.Write("book/formats.yaml", """
+      defaults:
+        separator: "."
+        decimal: ","
+      formats:
+        euros:
+          decimals: 2
+          suffix: " €"
+        count:
+          decimals: 0
+        year:
+          decimals: 0
+          separator: false
+        french:
+          decimals: 1
+          separator: " "
+        empty_sep:
+          decimals: 0
+          separator: ""
+      """);
+
+    // Act
+    Formatter formatter = Load(folder, "book");
+
+    // Assert
+    formatter.Format("euros", 1234567.89).ShouldBe("1.234.567,89 €");
+    formatter.Format("euros", -1234.5).ShouldBe("(1.234,50 €)");
+    formatter.Format("count", 20500).ShouldBe("20.500");
+    formatter.Format("percent", 0.125).ShouldBe("12,5%");
+    formatter.Format("year", 2026).ShouldBe("2026");
+    formatter.Format("french", 12345.6).ShouldBe("12 345,6");
+    formatter.Format("empty_sep", 20000).ShouldBe("20000");
+    ExcelNumberFormat.For(formatter.Spec("euros"), null).ShouldBe("#,##0.00\" €\";(#,##0.00\" €\")");
+    ExcelNumberFormat.For(formatter.Spec("year"), null).ShouldBe("0;(0)");
+  }
+
   private static Formatter Load(TempFolder folder, string book)
   {
     string view = folder.PathTo($"{book}/view");

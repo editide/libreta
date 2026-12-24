@@ -14,14 +14,15 @@ public class FormulaInspectionTests
     using var fixture = new ViewFixture();
     fixture.WriteStatement();
     fixture.Append("formats.yaml", "  basis_points:\n    scale: 10000\n    prefix: \"~\"\n    suffix: \" bp\"\n");
+    fixture.Append("formats.yaml", "    separator: '.'\n    decimal: ','\n");
 
     // Act
     ViewPayload payload = fixture.Payload("statement");
 
     // Assert
-    payload.Units["basis_points"].ShouldBe(new UnitPayload(10000, "~", " bp"));
-    payload.Units["percent"].ShouldBe(new UnitPayload(100, "", "%"));
-    payload.Units[""].ShouldBe(new UnitPayload(1, "", ""));
+    payload.Units["basis_points"].ShouldBe(new UnitPayload(10000, "~", " bp", ".", ","));
+    payload.Units["percent"].ShouldBe(new UnitPayload(100, "", "%", ",", "."));
+    payload.Units[""].ShouldBe(new UnitPayload(1, "", "", ",", "."));
     payload.Units.ShouldNotContainKey("date");
   }
 

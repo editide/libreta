@@ -16,7 +16,7 @@ Libreta provides these defaults without needing a `formats.yaml`:
 | `date` | `date: "MMM d, yyyy"` |
 | `text` | `text: true` |
 
-Built-in defaults: `scale: 1`, `decimals: 0`, `separator: true`, `prefix: ""`, `suffix: ""`, `negative: parentheses`, `dash: "-"`, `zero: "-"`, `unresolved: ""`.
+Built-in defaults: `scale: 1`, `decimals: 0`, `separator: true`, `decimal: "."`, `prefix: ""`, `suffix: ""`, `negative: parentheses`, `dash: "-"`, `zero: "-"`, `unresolved: ""`.
 
 ## Structure and properties
 
@@ -44,7 +44,8 @@ formats:
 | --- | --- |
 | `scale` | Multiplier before display (e.g. `100` renders `0.4118` as `41.18`; `0.001` shows millions as billions). |
 | `decimals` | Digits after the decimal point. |
-| `separator` | `true`/`false` for invariant-culture thousands separators. |
+| `separator` | Thousands separator: `true` for `,`, `false` for none, or a character such as `"."` or `" "`. |
+| `decimal` | Decimal mark (default `"."`, e.g. `","`). |
 | `prefix` / `suffix` | Text before/after the magnitude (e.g. `$`, `%`, `x`). |
 | `negative` | `parentheses` (`(125)`) or `minus` (`-125`). |
 | `date` | .NET date format string (e.g. `yyyy-MM-dd`); ignores other properties and marks the unit as date-typed. |

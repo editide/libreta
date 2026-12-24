@@ -174,7 +174,8 @@ public class FormatSpec
 {
   public double Scale { get; set; } = 1;
   public int Decimals { get; set; }
-  public bool Separator { get; set; } = true;
+  public string Separator { get; set; } = ",";
+  public string Decimal { get; set; } = ".";
   public string Prefix { get; set; } = "";
   public string Suffix { get; set; } = "";
   public string Negative { get; set; } = "parentheses";

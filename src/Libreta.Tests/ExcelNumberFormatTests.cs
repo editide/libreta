@@ -48,7 +48,7 @@ public class ExcelNumberFormatTests
   public void QuotesPrefixesAndSuffixesAndPutsTheMinusBeforeThePrefix()
   {
     // Arrange
-    var spec = new FormatSpec { Decimals = 2, Separator = false, Prefix = "$", Suffix = "x", Negative = "minus" };
+    var spec = new FormatSpec { Decimals = 2, Separator = "", Prefix = "$", Suffix = "x", Negative = "minus" };
 
     // Act
     string format = ExcelNumberFormat.For(spec, null);
