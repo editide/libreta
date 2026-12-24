@@ -69,3 +69,11 @@ The engine knows no accounting: a request to "support" EBITDA or free cash flow 
 - Markdown gets one sentence per line.
 - Comments earn their place or do not appear.
   Write for someone reading the file cold, never narrating the edit — git already records what changed.
+
+## Rust builds
+
+- Use the default `target/` directory: don't set `CARGO_TARGET_DIR` or pass `--target-dir`.
+- Don't change `RUSTFLAGS`, profiles or feature flags between runs, since each variation can leave another full set of build files.
+- While iterating, test only the crate you changed with `cargo test -p <crate>`, and run the full workspace tests once at the end.
+- Don't run `cargo clean` or delete `target/`.
+  Oversized debug builds are cleared automatically, and installed commands may run from `target/release`.

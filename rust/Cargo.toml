@@ -1,3 +1,6 @@
 [workspace]
 members = ["crates/libreta-core", "crates/libreta-server", "crates/libreta-cli"]
 resolver = "2"
+
+[profile.dev]
+debug = "line-tables-only"
