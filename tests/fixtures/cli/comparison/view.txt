@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+{"id":"comps","title":"Comps","columns":[{"name":"m.rev","label":"Rev"}],"rows":[{"name":"alpha","label":"alpha","kind":"book","exact":["100"],"display":["100"],"cells":[{"line":"alpha::m.rev","column":"2025"}]},{"name":"beta","label":"beta","kind":"book","exact":["300"],"display":["300"],"cells":[{"line":"beta::m.rev","column":"2025"}]},{"kind":"spacer","style":"compact"},{"name":"comps.total","label":"Total","kind":"scope","style":"total","exact":["400"],"display":["400"],"cells":[{"line":"comps.total.m.rev","column":"2025"}]}],"checks":[],"sensitivities":[]}
+[stderr]

@@ -1,0 +1,35 @@
+exit 0
+[stdout]
+Cost Detail
+in millions of USD
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Space |  |  |  |  |  |  |
+| historical.segments.space_revenue | Revenue | 3,557 | 3,796 | 4,086 | 1,611 | 1,581 | 4,056 |
+| historical.segments.space_cost_of_revenue | Cost of revenue | 1,669 | 1,541 | 1,352 | 627 | 610 | 1,335 |
+| historical.segments.space_research_and_development | Research and development | 1,538 | 1,835 | 3,004 | 1,219 | 2,006 | 3,791 |
+| historical.segments.space_selling_general_and_administrative | Selling, general and administrative | 351 | 375 | 349 | 175 | 169 | 343 |
+| historical.segments.space_restructuring_charges | Restructuring charges | - | - | - | - | - | - |
+| historical.segments.space_impairment | Impairment | - | 24 | 38 | 29 | - | 9 |
+| historical.segments.space_total_costs_and_expenses | Total costs and expenses | 3,558 | 3,775 | 4,743 | 2,050 | 2,785 | 5,478 |
+| historical.segments.space_operating_income | Operating income (loss) | (1) | 21 | (657) | (439) | (1,204) | (1,422) |
+|  | Connectivity |  |  |  |  |  |  |
+| historical.segments.connectivity_revenue | Revenue | 3,869 | 7,599 | 11,387 | 5,062 | 7,548 | 13,873 |
+| historical.segments.connectivity_cost_of_revenue | Cost of revenue | 2,786 | 4,768 | 5,921 | 2,615 | 3,711 | 7,017 |
+| historical.segments.connectivity_research_and_development | Research and development | 381 | 453 | 575 | 266 | 499 | 808 |
+| historical.segments.connectivity_selling_general_and_administrative | Selling, general and administrative | 233 | 333 | 468 | 225 | 494 | 737 |
+| historical.segments.connectivity_restructuring_charges | Restructuring charges | - | - | - | - | - | - |
+| historical.segments.connectivity_impairment | Impairment | - | 39 | - | - | - | - |
+| historical.segments.connectivity_total_costs_and_expenses | Total costs and expenses | 3,400 | 5,593 | 6,964 | 3,106 | 4,704 | 8,562 |
+| historical.segments.connectivity_operating_income | Operating income | 469 | 2,006 | 4,423 | 1,956 | 2,844 | 5,311 |
+|  | AI |  |  |  |  |  |  |
+| historical.segments.ai_revenue | Revenue | 2,961 | 2,620 | 3,201 | 1,465 | 3,379 | 5,115 |
+| historical.segments.ai_cost_of_revenue | Cost of revenue | 1,655 | 1,687 | 2,178 | 1,002 | 1,562 | 2,738 |
+| historical.segments.ai_research_and_development | Research and development | 186 | 1,176 | 5,064 | 2,030 | 4,557 | 7,591 |
+| historical.segments.ai_selling_general_and_administrative | Selling, general and administrative | 1,081 | 1,105 | 1,827 | 699 | 995 | 2,123 |
+| historical.segments.ai_restructuring_charges | Restructuring charges | 237 | 213 | 487 | 194 | (9) | 284 |
+| historical.segments.ai_impairment | Impairment | 3,775 | - | - | - | - | - |
+| historical.segments.ai_total_costs_and_expenses | Total costs and expenses | 6,934 | 4,181 | 9,556 | 3,925 | 7,105 | 12,736 |
+| historical.segments.ai_operating_income | Operating loss | (3,973) | (1,561) | (6,355) | (2,460) | (3,726) | (7,621) |
+[stderr]

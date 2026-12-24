@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+{"ok":true,"passed":0,"failed":0,"errors":0,"missingLines":0,"views":[],"repeated":[],"unboxed":[]}
+[stderr]

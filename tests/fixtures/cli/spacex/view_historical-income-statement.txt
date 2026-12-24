@@ -1,0 +1,32 @@
+exit 0
+[stdout]
+Income Statement
+in millions of USD
+Scope: historical.income_statement
+
+| Row | Label | 2023 | 2024 | 2025 | CAGR | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| revenue | Revenue | 10,387 | 14,015 | 18,674 | 34.1% | 8,138 | 12,508 | 23,044 |
+| revenue_growth | Revenue growth |  | 34.9% | 33.2% |  |  | 53.7% |  |
+| cost_of_revenue | Cost of revenue | (6,110) | (7,996) | (9,451) | 24.4% | (4,244) | (5,883) | (11,090) |
+| gross_profit | Gross profit | 4,277 | 6,019 | 9,223 | 46.8% | 3,894 | 6,625 | 11,954 |
+| gross_margin | Gross margin | 41.2% | 42.9% | 49.4% |  | 47.8% | 53.0% | 51.9% |
+| research_and_development | Research and development | (2,105) | (3,464) | (8,643) | 102.6% | (3,515) | (7,062) | (12,190) |
+| selling_general_and_administrative | Selling, general, and administrative | (1,665) | (1,813) | (2,644) | 26.0% | (1,099) | (1,658) | (3,203) |
+| restructuring_charges | Restructuring charges | (237) | (213) | (487) | 43.3% | (194) | 9 | (284) |
+| impairment | Impairment | (3,775) | (63) | (38) | (90.0%) | (29) | - | (9) |
+| total_costs_and_expenses | Total costs and expenses | (13,892) | (13,549) | (21,263) | 23.7% | (9,081) | (14,594) | (26,776) |
+| operating_income | Income (loss) from operations | (3,505) | 466 | (2,589) |  | (943) | (2,086) | (3,732) |
+| operating_margin | Operating margin | (33.7%) | 3.3% | (13.9%) |  | (11.6%) | (16.7%) | (16.2%) |
+| interest_expense | Interest expense | (1,693) | (1,580) | (1,945) | 7.2% | (858) | (1,293) | (2,380) |
+| interest_income | Interest income | 249 | 371 | 492 | 40.6% | 215 | 553 | 830 |
+| other_income_expense_net | Other income (expense), net | (42) | 985 | (177) |  | 202 | (1,962) | (2,341) |
+| pretax_income | Income (loss) before income taxes | (4,991) | 242 | (4,219) |  | (1,384) | (4,788) | (7,623) |
+| income_tax_expense | Provision for (benefit from) income taxes | 363 | 549 | (718) |  | (152) | (29) | (595) |
+| net_income | Net income (loss) | (4,628) | 791 | (4,937) |  | (1,536) | (4,817) | (8,218) |
+| net_margin | Net margin | (44.6%) | 5.6% | (26.4%) |  | (18.9%) | (38.5%) | (35.7%) |
+| adjusted_ebitda | Adjusted EBITDA | 3,821 | 5,350 | 6,584 | 31.3% | 2,944 | 4,665 | 8,305 |
+| adjusted_ebitda_margin | Adjusted EBITDA margin | 36.8% | 38.2% | 35.3% |  | 36.2% | 37.3% | 36.0% |
+
+Checks: 6 passed, 0 failed
+[stderr]

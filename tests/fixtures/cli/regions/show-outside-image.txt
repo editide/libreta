@@ -1,0 +1,5 @@
+exit 1
+[stdout]
+  revenue[2024]  1.5  reaches past the 100×60 image
+  0 regions written to <DIR>
+[stderr]

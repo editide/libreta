@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+[{"id":"view_a","title":"View A","headings":[{"name":"Head","depth":0}]}]
+[stderr]

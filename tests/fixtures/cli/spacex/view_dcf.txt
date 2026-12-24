@@ -1,0 +1,27 @@
+exit 0
+[stdout]
+DCF
+in millions of USD, except per-share data
+Scope: dcf
+
+| Row | Label | Value |
+| --- | --- | --- |
+| valuation_date | Valuation date | Jun 30, 2026 |
+| present_value_of_forecast_cash_flows | Present value of forecast cash flows | 53,199 |
+| present_value_of_terminal_value | Present value of terminal value | 786,769 |
+| enterprise_value | Enterprise value | 839,968 |
+| terminal_value_share_of_enterprise_value | Terminal value share | 93.7% |
+| cash_and_marketable_securities | Cash and marketable securities | 100,009 |
+| debt_and_finance_leases | Debt and finance leases | (39,364) |
+| equity_value | Equity value | 900,613 |
+| basic_shares_outstanding | Basic shares outstanding | 13,176 |
+| dilutive_options | Dilutive options | 453 |
+| restricted_stock_units | Restricted stock units | 153 |
+| diluted_shares | Diluted shares | 13,782 |
+| value_per_share | Value per share | $65.35 |
+| share_price | Share price at the valuation date | $170.86 |
+| premium_to_share_price | Premium (discount) to share price | (61.8%) |
+|  | At the market price |  |
+| market_capitalization | Market capitalization | 2,354,845 |
+| market_enterprise_value | Market-implied enterprise value | 2,294,200 |
+[stderr]

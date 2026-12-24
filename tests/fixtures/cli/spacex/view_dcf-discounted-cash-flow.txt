@@ -1,0 +1,35 @@
+exit 0
+[stdout]
+Discounted Cash Flow
+in millions of USD
+Scope: dcf.discounted_cash_flow
+
+| Row | Label | 2026E | 2027E | 2028E | 2029E | 2030E | 2031E | 2032E | 2033E | 2034E | 2035E |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| revenue | Revenue | 32,983 | 56,932 | 89,027 | 124,953 | 161,344 | 197,146 | 232,787 | 269,135 | 306,989 | 346,955 |
+| revenue_growth | Revenue growth | 76.6% | 72.6% | 56.4% | 40.4% | 29.1% | 22.2% | 18.1% | 15.6% | 14.1% | 13.0% |
+| adjusted_ebitda | Adjusted EBITDA | 12,776 | 25,721 | 44,018 | 65,705 | 88,680 | 111,933 | 135,389 | 159,374 | 184,280 | 210,438 |
+| adjusted_ebitda_margin | Adjusted EBITDA margin | 38.7% | 45.2% | 49.4% | 52.6% | 55.0% | 56.8% | 58.2% | 59.2% | 60.0% | 60.7% |
+| share_based_compensation | Share-based compensation | (3,298) | (4,896) | (6,659) | (8,227) | (9,466) | (10,436) | (11,255) | (12,025) | (12,815) | (13,668) |
+| depreciation_and_amortization | Depreciation and amortization | (15,301) | (27,360) | (38,620) | (46,914) | (52,001) | (54,857) | (56,646) | (58,237) | (60,153) | (62,664) |
+| ebit | EBIT | (5,823) | (6,535) | (1,261) | 10,564 | 27,213 | 46,640 | 67,488 | 89,112 | 111,312 | 134,106 |
+| cash_taxes | Cash taxes | - | - | - | (444) | (2,587) | (9,794) | (14,172) | (18,713) | (23,375) | (28,162) |
+| nopat | NOPAT | (5,823) | (6,535) | (1,261) | 10,121 | 24,626 | 36,845 | 53,315 | 70,398 | 87,936 | 105,944 |
+| depreciation_and_amortization | Depreciation and amortization | 15,301 | 27,360 | 38,620 | 46,914 | 52,001 | 54,857 | 56,646 | 58,237 | 60,153 | 62,664 |
+| capital_expenditures | Capital expenditures | (67,805) | (83,387) | (83,931) | (76,248) | (68,447) | (64,114) | (63,492) | (65,716) | (69,917) | (75,495) |
+| change_in_net_working_capital | Change in net working capital | 1,431 | 2,395 | 3,209 | 3,593 | 3,639 | 3,580 | 3,564 | 3,635 | 3,785 | 3,997 |
+| unlevered_free_cash_flow | Unlevered free cash flow | (56,896) | (60,168) | (43,362) | (15,621) | 11,819 | 31,168 | 50,033 | 66,554 | 81,958 | 97,109 |
+| period_end | Period end | Dec 31, 2026 | Dec 31, 2027 | Dec 31, 2028 | Dec 31, 2029 | Dec 31, 2030 | Dec 31, 2031 | Dec 31, 2032 | Dec 31, 2033 | Dec 31, 2034 | Dec 31, 2035 |
+| year_fraction | Share of year after the valuation date | 0.50 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| cash_flow_after_valuation_date | Unlevered free cash flow after the valuation date | (28,682) | (60,168) | (43,362) | (15,621) | 11,819 | 31,168 | 50,033 | 66,554 | 81,958 | 97,109 |
+| discount_period | Discount period | 0.25 | 1.00 | 2.01 | 3.00 | 4.00 | 5.00 | 6.01 | 7.00 | 8.00 | 9.00 |
+| discount_factor | Discount factor | 0.98 | 0.92 | 0.85 | 0.78 | 0.72 | 0.66 | 0.61 | 0.56 | 0.52 | 0.48 |
+| present_value_of_unlevered_free_cash_flow | Present value of unlevered free cash flow | (28,093) | (55,395) | (36,759) | (12,196) | 8,498 | 20,639 | 30,505 | 37,370 | 42,382 | 46,248 |
+|  | Net operating losses |  |  |  |  |  |  |  |  |  |  |
+| net_operating_loss_used | NOLs used | - | - | - | 8,451 | 14,895 | - | - | - | - | - |
+| net_operating_loss_carryforwards | NOLs at year end | 15,551 | 22,086 | 23,347 | 14,895 | - | - | - | - | - | - |
+|  | Property, plant, and equipment |  |  |  |  |  |  |  |  |  |  |
+| capital_expenditures | Capital expenditures | 67,805 | 83,387 | 83,931 | 76,248 | 68,447 | 64,114 | 63,492 | 65,716 | 69,917 | 75,495 |
+| depreciation_and_amortization | Depreciation and amortization | (15,301) | (27,360) | (38,620) | (46,914) | (52,001) | (54,857) | (56,646) | (58,237) | (60,153) | (62,664) |
+| property_plant_and_equipment | Net, at year end | 95,106 | 151,134 | 196,445 | 225,779 | 242,226 | 251,483 | 258,329 | 265,808 | 275,571 | 288,402 |
+[stderr]

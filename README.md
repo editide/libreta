@@ -1,4 +1,4 @@
-# <img src="src/Libreta/wwwroot/favicon.png" width="36" align="top" alt=""> Libreta – AI spreadsheets you can audit
+# <img src="interface/favicon.png" width="36" align="top" alt=""> Libreta – AI spreadsheets you can audit
 
 Spreadsheets in plain text: inputs in CSV, formulas in YAML, rendered as live tables you can click through.
 Built for agents to write and humans to review.
@@ -165,15 +165,15 @@ These are more for agents to consume than for humans to learn.
 
 ## Changing Libreta
 
-Clone the repository and install the [.NET 10 SDK](https://dot.net/download); on WSL, install the Linux SDK inside the distribution and never build with `dotnet.exe`, since it builds on the Windows side, where file locks, processes and ports are out of WSL's reach.
-Run from source with `dotnet watch`, which reloads books, the interface and C# as you edit, where a plain `dotnet run` never reloads C#:
+Clone the repository and install [Rust](https://rustup.rs) and a C compiler.
+Run from source, which reloads books and the interface as you edit; stop and rerun it after changing the Rust:
 
 ```bash
-dotnet watch --project src/Libreta run -- books/spacex
+cargo run -- books/spacex
 ```
 
 `./scripts/install-from-source.sh` makes your build the `libreta` on `PATH`, and the installer puts a release back.
-On WSL, `./scripts/install-windows-from-wsl.sh [folder]` publishes your build for Windows to `libreta` in `%USERPROFILE%\dev`, or in the folder given, for Windows apps that can't reach WSL.
+On WSL, `./scripts/install-windows-from-wsl.sh [folder]` builds for Windows into `libreta` in `%USERPROFILE%\dev`, or in the folder given, for Windows apps that can't reach WSL.
 [AGENTS.md](AGENTS.md) holds the vocabulary and conventions, for people and coding agents alike.
 
 ## Status

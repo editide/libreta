@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+{"ok":false,"passed":0,"failed":1,"errors":0,"missingLines":0,"views":[{"id":"view_a","title":"View A","checks":[],"missing":[]},{"id":"orphan","title":"orphan","checks":[{"name":"ok_check","formula":"derived - 0.0002","periods":[],"deltas":[],"passed":false}],"missing":[]}],"repeated":[],"unboxed":[]}
+[stderr]

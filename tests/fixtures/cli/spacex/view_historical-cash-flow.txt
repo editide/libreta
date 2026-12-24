@@ -1,0 +1,67 @@
+exit 0
+[stdout]
+Cash Flow Statement
+in millions of USD
+Scope: historical.cash_flow
+
+| Row | Label | 2023 | 2024 | 2025 |
+| --- | --- | --- | --- | --- |
+|  | Operating activities |  |  |  |
+| net_income | Net income (loss) | (4,628) | 791 | (4,937) |
+| depreciation_and_amortization | Depreciation and amortization | 2,635 | 3,824 | 6,701 |
+| share_based_compensation | Share-based compensation | 679 | 784 | 1,947 |
+| intangible_asset_impairment | Intangible asset impairment | 3,775 | - | - |
+| deferred_income_taxes | Deferred income taxes | (409) | (675) | 626 |
+| unrealized_gain_loss_on_digital_assets | Unrealized (gain) loss on digital assets | - | (955) | 112 |
+| impairment_and_loss_on_disposal_of_fixed_assets | Impairment and loss on disposal of fixed assets, net | 36 | 135 | 88 |
+| amortization_of_debt_discount_and_issuance_costs | Amortization of debt discount and issuance costs | 212 | 84 | 93 |
+| other_operating_adjustments | Other adjustments | 214 | 115 | 66 |
+|  | Changes in operating assets and liabilities |  |  |  |
+| change_in_accounts_receivable | Accounts receivable | 345 | (347) | (543) |
+| change_in_inventory | Inventory | (72) | (309) | (413) |
+| change_in_prepaid_expenses_and_other_assets | Prepaid expenses and other assets | 41 | (328) | (673) |
+| change_in_accounts_payable | Accounts payable | 220 | 472 | 709 |
+| change_in_deferred_revenue | Deferred revenue | 1,695 | 1,876 | 1,929 |
+| change_in_operating_lease_liabilities_net | Operating lease liabilities, net | (15) | (37) | (56) |
+| change_in_other_liabilities | Other liabilities | (208) | 346 | 1,136 |
+| net_cash_from_operating_activities | Net cash provided by operating activities | 4,520 | 5,776 | 6,785 |
+| operating_cash_flow_growth | Operating cash flow growth |  | 27.8% | 17.5% |
+|  | Investing activities |  |  |  |
+| purchases_of_property_plant_and_equipment | Purchases of property, plant, and equipment | (4,415) | (11,163) | (20,737) |
+| capitalized_interest | Capitalized interest | - | - | (169) |
+| proceeds_from_product_rebates | Proceeds from product rebates | - | - | 118 |
+| purchases_of_marketable_securities | Purchases of marketable securities | (3,535) | (3,542) | (611) |
+| maturities_of_marketable_securities | Maturities of marketable securities | 2,731 | 3,712 | 548 |
+| proceeds_from_sales_of_marketable_securities | Proceeds from sales of marketable securities | 333 | 193 | 1,457 |
+| investments_in_unconsolidated_affiliates | Investments in unconsolidated affiliates | - | - | (86) |
+| other_investing_activities_net | Other investing activities, net | 19 | 4 | (95) |
+| net_cash_from_investing_activities | Net cash used in investing activities | (4,867) | (10,796) | (19,575) |
+| capital_expenditures | Capital expenditures | 4,415 | 11,163 | 20,737 |
+| free_cash_flow | Free cash flow | 105 | (5,387) | (13,952) |
+| capex_coverage | Operating cash flow per dollar of capex | 1.02x | 0.52x | 0.33x |
+|  | Financing activities |  |  |  |
+| principal_repayments_on_finance_leases | Principal repayments on finance leases | - | (154) | (295) |
+| proceeds_from_debt_and_other_financing_obligations | Proceeds from debt and other financing obligations | - | - | 16,055 |
+| payment_of_debt_issuance_costs | Payment of debt issuance costs | - | - | (66) |
+| repayments_on_debt_and_other_financing_obligations | Repayments on debt and other financing obligations | (112) | (77) | (6,858) |
+| proceeds_from_issuance_of_capital_stock | Proceeds from issuance of capital stock | 774 | 13,101 | 18,807 |
+| proceeds_from_employee_equity_award_plans | Proceeds from employee equity award plans | 141 | 224 | 328 |
+| payments_for_repurchase_of_stock | Repurchases of common and preferred stock | (170) | (1,021) | (1,125) |
+| taxes_paid_for_net_share_settlement | Taxes paid related to net share settlement of equity award | (211) | (243) | (496) |
+| net_cash_from_financing_activities | Net cash provided by financing activities | 422 | 11,830 | 26,350 |
+| net_cash_from_debt | Net cash raised from debt | (112) | (231) | 8,836 |
+| net_cash_from_equity | Net cash raised from equity | 534 | 12,061 | 17,514 |
+| external_funding_of_the_shortfall | Shortfall left for financing to cover | 347 | 5,020 | 12,790 |
+| effect_of_exchange_rate_changes_on_cash | Effect of exchange rate changes | (2) | 1 | 63 |
+| net_change_in_cash | Net change in cash and cash equivalents and restricted cash | 73 | 6,811 | 13,623 |
+| cash_and_restricted_cash_beginning_of_year | Cash and restricted cash, beginning of year | 4,617 | 4,690 | 11,501 |
+| cash_and_restricted_cash_end_of_year | Cash and restricted cash, end of year | 4,690 | 11,501 | 25,124 |
+|  | Supplemental disclosures |  |  |  |
+| cash_paid_for_interest_net_of_capitalized | Cash paid for interest, net of interest capitalized | 1,365 | 1,500 | 1,476 |
+| cash_paid_for_income_taxes_net | Cash paid for income taxes, net | 45 | 134 | 154 |
+| share_based_compensation_capitalized_in_property_plant_and_equipment | Share-based compensation capitalized into fixed assets | 108 | 132 | 154 |
+| total_share_based_compensation | Total share-based compensation | 787 | 916 | 2,101 |
+| property_plant_and_equipment_in_accounts_payable | Fixed asset purchases still sitting in accounts payable | 505 | 2,481 | 7,088 |
+
+Checks: 6 passed, 0 failed
+[stderr]

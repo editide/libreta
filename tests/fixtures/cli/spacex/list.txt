@@ -1,0 +1,18 @@
+exit 0
+[stdout]
+historical/income-statement
+historical/balance-sheet
+historical/cash-flow
+historical/segments
+historical/segments/revenue
+historical/segments/profitability
+historical/segments/adjusted-ebitda
+historical/segments/capital-investment
+historical/segments/cost-detail
+dcf
+dcf/assumptions
+dcf/wacc
+dcf/discounted-cash-flow/segments
+dcf/discounted-cash-flow
+dcf/terminal-value
+[stderr]

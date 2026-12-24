@@ -1,0 +1,55 @@
+exit 0
+[stdout]
+Balance Sheet
+in millions of USD
+Scope: historical.balance_sheet
+
+| Row | Label | 2024 | 2025 | Jun 2026 |
+| --- | --- | --- | --- | --- |
+|  | Current assets |  |  |  |
+| cash_and_cash_equivalents | Cash and cash equivalents | 11,385 | 24,747 | 93,522 |
+| marketable_securities | Marketable securities | 800 | - | 6,487 |
+| accounts_receivable | Accounts receivable, net | 1,052 | 1,579 | 3,596 |
+| inventory | Inventory | 2,003 | 2,416 | 2,718 |
+| prepaid_expenses_and_other_current_assets | Prepaid expenses and other current assets | 868 | 2,210 | 1,724 |
+| total_current_assets | Total current assets | 16,108 | 30,952 | 108,047 |
+| property_plant_and_equipment_net | Property, plant, and equipment, net | 21,147 | 42,602 | 65,736 |
+| finance_lease_right_of_use_assets | Finance lease right-of-use assets | 1,686 | 1,260 | 1,118 |
+| intangible_assets_net | Intangible assets, net | 2,211 | 1,548 | 1,318 |
+| digital_assets | Digital assets | 1,749 | 1,637 | 1,098 |
+| goodwill | Goodwill | 11,129 | 11,809 | 11,645 |
+| deferred_tax_assets | Deferred tax assets | 696 | 141 | 354 |
+| other_assets | Other assets | 2,336 | 2,130 | 3,454 |
+| total_assets | Total assets | 57,062 | 92,079 | 192,770 |
+| total_assets_growth | Total assets growth |  | 61.4% |  |
+|  | Current liabilities |  |  |  |
+| accounts_payable | Accounts payable | 4,413 | 11,792 | 8,243 |
+| deferred_revenue_current | Deferred revenue, current | 5,498 | 6,111 | 7,977 |
+| debt_and_finance_leases_current | Debt and finance leases, current | 372 | 928 | 2,525 |
+| accrued_expenses_and_other_current_liabilities | Accrued expenses and other current liabilities | 1,508 | 2,569 | 2,377 |
+| total_current_liabilities | Total current liabilities | 11,791 | 21,400 | 21,122 |
+| working_capital | Working capital | 4,317 | 9,552 | 86,925 |
+| current_ratio | Current ratio | 1.37x | 1.45x | 5.12x |
+| deferred_revenue_noncurrent | Deferred revenue, net of current | 4,681 | 6,005 | 6,309 |
+| debt_and_finance_leases_noncurrent | Debt and finance leases, net of current | 13,421 | 21,968 | 36,839 |
+| other_liabilities | Other liabilities | 1,365 | 1,381 | 1,276 |
+| total_liabilities | Total liabilities | 31,258 | 50,754 | 65,546 |
+| total_debt | Total debt and finance leases | 13,793 | 22,896 | 39,364 |
+| net_debt | Net debt | 1,608 | (1,851) | (60,645) |
+| redeemable_convertible_preferred_stock | Redeemable convertible preferred stock | 20,941 | 38,752 | - |
+|  | Shareholders' equity |  |  |  |
+| preferred_stock | Preferred stock | - | - | - |
+| class_a_common_stock | Class A common stock | 2 | 3 | 7 |
+| class_b_common_stock | Class B common stock | 1 | 1 | 6 |
+| class_c_common_stock | Class C common stock | 0 | 0 | - |
+| class_d_common_stock | Class D common stock | - | - | - |
+| additional_paid_in_capital | Additional paid-in capital | 35,865 | 37,706 | 167,344 |
+| accumulated_deficit | Accumulated deficit | (32,098) | (37,035) | (41,852) |
+| accumulated_other_comprehensive_income | Accumulated other comprehensive income | 1,093 | 1,898 | 1,719 |
+| total_shareholders_equity | Total shareholders' equity | 4,863 | 2,573 | 127,224 |
+| tangible_book_value | Tangible book value | (8,477) | (10,784) | 114,261 |
+| total_capitalization | Total capitalization | 39,597 | 64,221 | 166,588 |
+| total_liabilities_preferred_and_equity | Total liabilities, preferred stock, and equity | 57,062 | 92,079 | 192,770 |
+
+Checks: 7 passed, 0 failed
+[stderr]

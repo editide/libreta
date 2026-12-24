@@ -1,0 +1,28 @@
+exit 0
+[stdout]
+Profitability
+in millions of USD
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Operating income (loss) |  |  |  |  |  |  |
+| historical.segments.space_operating_income | Space | (1) | 21 | (657) | (439) | (1,204) | (1,422) |
+| historical.segments.connectivity_operating_income | Connectivity | 469 | 2,006 | 4,423 | 1,956 | 2,844 | 5,311 |
+| historical.segments.ai_operating_income | AI | (3,973) | (1,561) | (6,355) | (2,460) | (3,726) | (7,621) |
+| historical.segments.total_operating_income | Total reportable segments | (3,505) | 466 | (2,589) | (943) | (2,086) | (3,732) |
+|  | Operating margin |  |  |  |  |  |  |
+| historical.segments.space_operating_margin | Space | (0.0%) | 0.6% | (16.1%) | (27.3%) | (76.2%) | (35.1%) |
+| historical.segments.connectivity_operating_margin | Connectivity | 12.1% | 26.4% | 38.8% | 38.6% | 37.7% | 38.3% |
+| historical.segments.ai_operating_margin | AI | (134.2%) | (59.6%) | (198.5%) | (167.9%) | (110.3%) | (149.0%) |
+| historical.segments.total_operating_margin | Total reportable segments | (33.7%) | 3.3% | (13.9%) | (11.6%) | (16.7%) | (16.2%) |
+|  | Segment Adjusted EBITDA |  |  |  |  |  |  |
+| historical.segments.space_adjusted_ebitda | Space | 997 | 1,154 | 653 | 131 | (556) | (34) |
+| historical.segments.connectivity_adjusted_ebitda | Connectivity | 1,602 | 3,849 | 7,168 | 3,200 | 4,684 | 8,652 |
+| historical.segments.ai_adjusted_ebitda | AI | 1,222 | 347 | (1,237) | (387) | 537 | (313) |
+| historical.segments.total_adjusted_ebitda | Total reportable segments | 3,821 | 5,350 | 6,584 | 2,944 | 4,665 | 8,305 |
+|  | Adjusted EBITDA margin |  |  |  |  |  |  |
+| historical.segments.space_adjusted_ebitda_margin | Space | 28.0% | 30.4% | 16.0% | 8.1% | (35.2%) | (0.8%) |
+| historical.segments.connectivity_adjusted_ebitda_margin | Connectivity | 41.4% | 50.7% | 62.9% | 63.2% | 62.1% | 62.4% |
+| historical.segments.ai_adjusted_ebitda_margin | AI | 41.3% | 13.2% | (38.6%) | (26.4%) | 15.9% | (6.1%) |
+| historical.segments.total_adjusted_ebitda_margin | Total reportable segments | 36.8% | 38.2% | 35.3% | 36.2% | 37.3% | 36.0% |
+[stderr]

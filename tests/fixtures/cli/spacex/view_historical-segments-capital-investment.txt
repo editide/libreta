@@ -1,0 +1,27 @@
+exit 0
+[stdout]
+Capital Investment
+in millions of USD
+
+| Row | Label | 2023 | 2024 | 2025 | H1 2025 | H1 2026 | LTM Jun 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Capital expenditures |  |  |  |  |  |  |
+| historical.segments.space_capital_expenditures | Space | 1,497 | 2,032 | 3,832 | 1,705 | 2,226 | 4,353 |
+| historical.segments.connectivity_capital_expenditures | Connectivity | 2,455 | 3,498 | 4,178 | 1,944 | 2,699 | 4,933 |
+| historical.segments.ai_capital_expenditures | AI | 463 | 5,633 | 12,727 | 3,316 | 23,551 | 32,962 |
+| historical.segments.total_capital_expenditures | Total reportable segments | 4,415 | 11,163 | 20,737 | 6,965 | 28,476 | 42,248 |
+|  | Share of capital expenditures |  |  |  |  |  |  |
+| historical.segments.space_share_of_capital_expenditures | Space | 33.9% | 18.2% | 18.5% | 24.5% | 7.8% | 10.3% |
+| historical.segments.connectivity_share_of_capital_expenditures | Connectivity | 55.6% | 31.3% | 20.1% | 27.9% | 9.5% | 11.7% |
+| historical.segments.ai_share_of_capital_expenditures | AI | 10.5% | 50.5% | 61.4% | 47.6% | 82.7% | 78.0% |
+|  | Capital spend per dollar of revenue |  |  |  |  |  |  |
+| historical.segments.space_capital_intensity | Space | 0.42x | 0.54x | 0.94x | 1.06x | 1.41x | 1.07x |
+| historical.segments.connectivity_capital_intensity | Connectivity | 0.63x | 0.46x | 0.37x | 0.38x | 0.36x | 0.36x |
+| historical.segments.ai_capital_intensity | AI | 0.16x | 2.15x | 3.98x | 2.26x | 6.97x | 6.44x |
+| historical.segments.total_capital_intensity | Total reportable segments | 0.43x | 0.80x | 1.11x | 0.86x | 2.28x | 1.83x |
+|  | Depreciation and amortization |  |  |  |  |  |  |
+| historical.segments.space_depreciation_and_amortization | Space | 571 | 637 | 757 | 308 | 324 | 773 |
+| historical.segments.connectivity_depreciation_and_amortization | Connectivity | 884 | 1,508 | 2,376 | 1,078 | 1,588 | 2,886 |
+| historical.segments.ai_depreciation_and_amortization | AI | 1,180 | 1,679 | 3,568 | 1,584 | 3,378 | 5,362 |
+| historical.segments.total_depreciation_and_amortization | Total reportable segments | 2,635 | 3,824 | 6,701 | 2,970 | 5,290 | 9,021 |
+[stderr]

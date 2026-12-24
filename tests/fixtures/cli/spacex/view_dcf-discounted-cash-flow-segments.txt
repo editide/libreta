@@ -1,0 +1,37 @@
+exit 0
+[stdout]
+Segment Forecast
+in millions of USD
+Scope: dcf.discounted_cash_flow.segments
+
+| Row | Label | 2025A | LTM Jun 2026 | 2026E | 2027E | 2028E | 2029E | 2030E | 2031E | 2032E | 2033E | 2034E | 2035E |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Space |  |  |  |  |  |  |  |  |  |  |  |  |
+| space_revenue | Revenue | 4,086 | 4,056 | 4,699 | 5,376 | 6,124 | 6,953 | 7,873 | 8,895 | 10,032 | 11,299 | 12,712 | 14,288 |
+| space_revenue_growth | Growth | 7.6% |  | 15.0% | 14.4% | 13.9% | 13.5% | 13.2% | 13.0% | 12.8% | 12.6% | 12.5% | 12.4% |
+| space_adjusted_ebitda | Segment Adjusted EBITDA | 653 | (34) | (1,175) | (215) | 655 | 1,459 | 2,219 | 2,956 | 3,688 | 4,433 | 5,207 | 6,026 |
+| space_adjusted_ebitda_margin | Margin | 16.0% | (0.8%) | (25.0%) | (4.0%) | 10.7% | 21.0% | 28.2% | 33.2% | 36.8% | 39.2% | 41.0% | 42.2% |
+| space_capital_expenditures | Capital expenditures | 3,832 | 4,353 | 5,639 | 4,677 | 3,913 | 3,319 | 2,866 | 2,534 | 2,301 | 2,153 | 2,077 | 2,063 |
+| space_capital_intensity | Per dollar of revenue | 0.94x | 1.07x | 1.20x | 0.87x | 0.64x | 0.48x | 0.36x | 0.28x | 0.23x | 0.19x | 0.16x | 0.14x |
+|  | Connectivity |  |  |  |  |  |  |  |  |  |  |  |  |
+| connectivity_revenue | Revenue | 11,387 | 13,873 | 17,080 | 24,545 | 33,956 | 45,431 | 59,026 | 74,748 | 92,568 | 112,438 | 134,301 | 158,109 |
+| connectivity_revenue_growth | Growth | 49.8% |  | 50.0% | 43.7% | 38.3% | 33.8% | 29.9% | 26.6% | 23.8% | 21.5% | 19.4% | 17.7% |
+| connectivity_adjusted_ebitda | Segment Adjusted EBITDA | 7,168 | 8,652 | 10,590 | 15,807 | 22,438 | 30,555 | 40,185 | 51,319 | 63,927 | 77,966 | 93,391 | 110,166 |
+| connectivity_adjusted_ebitda_margin | Margin | 62.9% | 62.4% | 62.0% | 64.4% | 66.1% | 67.3% | 68.1% | 68.7% | 69.1% | 69.3% | 69.5% | 69.7% |
+| connectivity_capital_expenditures | Capital expenditures | 4,178 | 4,933 | 6,149 | 7,805 | 9,657 | 11,699 | 13,931 | 16,356 | 18,981 | 21,817 | 24,877 | 28,173 |
+| connectivity_capital_intensity | Per dollar of revenue | 0.37x | 0.36x | 0.36x | 0.32x | 0.28x | 0.26x | 0.24x | 0.22x | 0.21x | 0.19x | 0.19x | 0.18x |
+|  | AI |  |  |  |  |  |  |  |  |  |  |  |  |
+| ai_revenue | Revenue | 3,201 | 5,115 | 11,204 | 27,012 | 48,946 | 72,569 | 94,445 | 113,504 | 130,187 | 145,399 | 159,977 | 174,558 |
+| ai_revenue_growth | Growth | 22.2% |  | 250.0% | 141.1% | 81.2% | 48.3% | 30.1% | 20.2% | 14.7% | 11.7% | 10.0% | 9.1% |
+| ai_adjusted_ebitda | Segment Adjusted EBITDA | (1,237) | (313) | 3,361 | 10,129 | 20,925 | 33,690 | 46,276 | 57,658 | 67,774 | 76,976 | 85,682 | 94,246 |
+| ai_adjusted_ebitda_margin | Margin | (38.6%) | (6.1%) | 30.0% | 37.5% | 42.8% | 46.4% | 49.0% | 50.8% | 52.1% | 52.9% | 53.6% | 54.0% |
+| ai_capital_expenditures | Capital expenditures | 12,727 | 32,962 | 56,018 | 70,906 | 70,361 | 61,230 | 51,650 | 45,224 | 42,209 | 41,745 | 42,962 | 45,259 |
+| ai_capital_intensity | Per dollar of revenue | 3.98x | 6.44x | 5.00x | 2.62x | 1.44x | 0.84x | 0.55x | 0.40x | 0.32x | 0.29x | 0.27x | 0.26x |
+|  | Total reportable segments |  |  |  |  |  |  |  |  |  |  |  |  |
+| total_revenue | Revenue | 18,674 | 23,044 | 32,983 | 56,932 | 89,027 | 124,953 | 161,344 | 197,146 | 232,787 | 269,135 | 306,989 | 346,955 |
+| total_revenue_growth | Growth | 33.2% |  | 76.6% | 72.6% | 56.4% | 40.4% | 29.1% | 22.2% | 18.1% | 15.6% | 14.1% | 13.0% |
+| total_adjusted_ebitda | Segment Adjusted EBITDA | 6,584 | 8,305 | 12,776 | 25,721 | 44,018 | 65,705 | 88,680 | 111,933 | 135,389 | 159,374 | 184,280 | 210,438 |
+| total_adjusted_ebitda_margin | Margin | 35.3% | 36.0% | 38.7% | 45.2% | 49.4% | 52.6% | 55.0% | 56.8% | 58.2% | 59.2% | 60.0% | 60.7% |
+| total_capital_expenditures | Capital expenditures | 20,737 | 42,248 | 67,805 | 83,387 | 83,931 | 76,248 | 68,447 | 64,114 | 63,492 | 65,716 | 69,917 | 75,495 |
+| total_capital_intensity | Per dollar of revenue | 1.11x | 1.83x | 2.06x | 1.46x | 0.94x | 0.61x | 0.42x | 0.33x | 0.27x | 0.24x | 0.23x | 0.22x |
+[stderr]

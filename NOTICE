@@ -3,18 +3,13 @@ Copyright 2026 EDITIDE LLC
 
 Licensed under the Apache License, Version 2.0; see LICENSE.
 
-The editide and Libreta names and logos, including src/Libreta/wwwroot/favicon.png, are trademarks of EDITIDE LLC.
+The editide and Libreta names and logos, including interface/favicon.png, are trademarks of EDITIDE LLC.
 You may use them, in a fork included, as long as you do not present Libreta as your own work or suggest EDITIDE LLC
 made or endorses something it did not.
 
 Libreta includes or ships with the following, each under its own license:
 
-- Inter, the interface's font (src/Libreta/wwwroot/fonts), copyright 2016 The Inter Project Authors, under the SIL
-  Open Font License 1.1, in src/Libreta/wwwroot/fonts/OFL.txt.
-- The .NET runtime and ASP.NET Core, which release builds bundle, copyright the .NET Foundation and Contributors,
-  under the MIT License.
-- YamlDotNet, copyright Antoine Aubry and contributors, under the MIT License.
-- DocumentFormat.OpenXml, copyright Microsoft Corporation, under the MIT License.
-- SkiaSharp, copyright Xamarin, Inc. and Microsoft Corporation, under the MIT License, and the Skia library it
-  carries, copyright Google LLC, under the BSD 3-Clause License, with the libraries Skia builds in, such as libwebp,
-  libpng, and libjpeg-turbo, each under its own license.
+- Inter, the interface's font (interface/fonts), copyright 2016 The Inter Project Authors, under the SIL
+  Open Font License 1.1, in interface/fonts/OFL.txt.
+- libwebp, copyright Google Inc., under the BSD 3-Clause License.
+- The Rust crates Cargo.lock lists, each copyright its authors, under the license its package states.

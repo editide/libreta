@@ -1,0 +1,6 @@
+source:
+  image: facts.png
+line_items:
+  revenue:
+    image_regions:
+      2024: { x: 40, y: 20, width: 20, height: 10 }

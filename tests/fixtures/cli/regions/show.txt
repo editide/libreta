@@ -1,0 +1,6 @@
+exit 0
+[stdout]
+  revenue[2024]  1.5  <DIR>/revenue.2024.png
+  revenue[2025]  2    <DIR>/revenue.2025.png
+  2 regions written to <DIR>
+[stderr]

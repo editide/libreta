@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+[{"id":"comps","title":"Comps","headings":[{"name":"Section","depth":0}]},{"id":"alpha/m","title":"Metrics","headings":[{"name":"Section","depth":0}],"book":"alpha"},{"id":"beta/m","title":"Metrics","headings":[{"name":"Section","depth":0}],"book":"beta"}]
+[stderr]

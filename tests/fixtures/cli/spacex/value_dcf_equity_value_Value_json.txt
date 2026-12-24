@@ -1,0 +1,4 @@
+exit 0
+[stdout]
+{"view":"dcf","line":"dcf.equity_value","column":"Value","label":"Equity value","kind":"formula","units":"millions","value":"900612.8094028642","display":"900,613","formula":"enterprise_value + cash_and_marketable_securities - debt_and_finance_leases","calculation":"839,968 + 100,009 − 39,364","inputs":[{"line":"dcf.enterprise_value","column":"Value","label":"Enterprise value","display":"839,968"},{"line":"dcf.cash_and_marketable_securities","column":"Value","label":"Cash and marketable securities","display":"100,009"},{"line":"dcf.debt_and_finance_leases","column":"Value","label":"Debt and finance leases","display":"39,364"}],"note":"Excludes the agreed Cursor acquisition and the EchoStar spectrum purchase, which had not closed at June 30, 2026 and are paid largely in new shares.","dependents":[{"line":"dcf.value_per_share","column":"Value","label":"Value per share","display":"$65.35"}]}
+[stderr]

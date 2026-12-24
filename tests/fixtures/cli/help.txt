@@ -1,0 +1,20 @@
+exit 0
+[stdout]
+usage:
+  libreta [<book-root>] [--port <n>] [--no-open]   (serve book; default first free port from 5173)
+  libreta [<book-root>] --cell <line> <column> [--no-open] [--json]   (open page at cell)
+  libreta [<book-root>] --list [--json]
+  libreta [<book-root>] --view <view-id>... [--json]
+  libreta [<book-root>] --value <view-id> <line> <column> [--json]
+  libreta [<book-root>] --lines [<line|pattern>...] [--names] [--json]   (exact or * wildcard)
+  libreta [<book-root>] --check [--verbose] [--json]
+  libreta [<book-root>] --export <file.html|file.xlsx>
+  libreta [<book-root>] --set-regions <table.yaml> <regions.json>
+  libreta [<book-root>] --show-regions <table.yaml> <folder>
+  libreta [<book-root>] --url   (running server URL)
+  libreta <book-root> <command> --at <rev>   (read from git revision; with --list, --view, --value, --lines, --check or --export)
+  libreta --docs [<topic>]   (omit <topic> to list topics)
+  libreta --version
+
+omit <book-root> to discover a single book up to 3 folders below cwd.
+[stderr]

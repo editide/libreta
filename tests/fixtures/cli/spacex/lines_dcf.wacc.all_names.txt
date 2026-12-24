@@ -1,0 +1,23 @@
+exit 0
+[stdout]
+dcf.wacc.after_tax_cost_of_debt
+dcf.wacc.ai_unlevered_beta
+dcf.wacc.ai_weight
+dcf.wacc.connectivity_unlevered_beta
+dcf.wacc.connectivity_weight
+dcf.wacc.cost_of_equity
+dcf.wacc.debt_and_finance_leases
+dcf.wacc.debt_to_equity
+dcf.wacc.debt_weight
+dcf.wacc.equity_risk_premium
+dcf.wacc.equity_weight
+dcf.wacc.levered_beta
+dcf.wacc.market_value_of_equity
+dcf.wacc.pre_tax_cost_of_debt
+dcf.wacc.risk_free_rate
+dcf.wacc.space_unlevered_beta
+dcf.wacc.space_weight
+dcf.wacc.tax_rate
+dcf.wacc.unlevered_beta
+dcf.wacc.wacc
+[stderr]

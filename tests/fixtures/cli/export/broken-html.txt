@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+Navigation references unknown view: missing

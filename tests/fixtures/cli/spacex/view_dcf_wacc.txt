@@ -1,0 +1,4 @@
+exit 1
+[stdout]
+[stderr]
+Unknown view 'dcf_wacc'. Did you mean: dcf? Run with --list to list all views.
