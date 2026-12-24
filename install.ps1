@@ -1,4 +1,4 @@
-# Installs the latest Libreta release, which bundles its own runtime:
+# Installs the latest Libreta release:
 #   irm https://raw.githubusercontent.com/editide/libreta/main/install.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

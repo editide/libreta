@@ -1,5 +1,4 @@
-bin/
-obj/
+/target/
 out/
 .playwright-cli/
 CLAUDE.local.md

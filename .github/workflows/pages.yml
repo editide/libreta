@@ -19,15 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
+      - uses: Swatinem/rust-cache@v2
       - name: Export every book
         run: |
           for book in books/*/; do
             name="$(basename "$book")"
             mkdir -p "_site/$name"
-            dotnet run --project src/Libreta -- "$book" --export "_site/$name/index.html"
+            cargo run --release --package libreta-cli -- "$book" --export "_site/$name/index.html"
           done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

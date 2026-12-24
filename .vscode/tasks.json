@@ -2,15 +2,12 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "watch",
+      "label": "run",
       "type": "shell",
-      "command": "dotnet",
-      "args": ["watch", "--project", "src/Libreta", "run", "--", "books/spacex"],
-      "options": {
-        "cwd": "${workspaceFolder}",
-        "env": { "DOTNET_USE_POLLING_FILE_WATCHER": "1" }
-      },
-      "problemMatcher": "$msCompile",
+      "command": "cargo",
+      "args": ["run", "--", "books/spacex"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": "$rustc",
       "group": { "kind": "build", "isDefault": true },
       "presentation": { "reveal": "always", "panel": "dedicated" }
     }

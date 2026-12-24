@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the latest Libreta release, which bundles its own runtime:
+# Installs the latest Libreta release:
 #   curl -fsSL https://raw.githubusercontent.com/editide/libreta/main/install.sh | sh
 set -eu
 
