@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  platform:
     strategy:
       fail-fast: false
       matrix:
@@ -34,3 +34,11 @@ jobs:
           for book in books/*/; do
             cargo run --package libreta-cli -- "$book" --check
           done
+
+  # The check main's ruleset requires.
+  test:
+    needs: platform
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.platform.result }}" = success

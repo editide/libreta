@@ -877,11 +877,17 @@ mod tests {
         assert_eq!(titles, vec!["Analysis", "Nested"]);
     }
 
+    /// macOS can report files created shortly before the watch began, so waits until those have been handled.
+    fn settled_version(store: &BookStore) -> i64 {
+        std::thread::sleep(Duration::from_secs(1));
+        store.version()
+    }
+
     #[test]
     fn ignores_files_that_cannot_affect_book() {
         let fixture = StoreFixture::new("analysis");
         let store = BookStore::new(&fixture.root, &fixture.assets);
-        let initial_version = store.version();
+        let initial_version = settled_version(&store);
 
         fixture.write("notes.txt", "draft");
         std::thread::sleep(Duration::from_millis(300));
@@ -984,7 +990,7 @@ mod tests {
     fn does_not_reload_for_changes_inside_excluded_child_book() {
         let fixture = ComposedFixture::new(false);
         let store = BookStore::new(&fixture.root, &fixture.assets);
-        let initial_version = store.version();
+        let initial_version = settled_version(&store);
 
         fixture.write_child_view("Ignored update");
         std::thread::sleep(Duration::from_millis(300));
