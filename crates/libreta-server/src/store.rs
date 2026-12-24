@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use chrono::Local;
 use indexmap::IndexMap;
-use libreta_core::files::normalize_lexical;
+use libreta_core::files::{normalize_lexical, rebase};
 use libreta_core::{
     Book, BookStructure, CatalogLoader, DiskFiles, Engine, Formatter, PayloadBuilder, View,
     ViewCatalog, ViewPayload, full_path, image_content_type, is_within, to_json_html_safe,
@@ -301,7 +301,8 @@ fn watch_assets(inner: &Arc<BookStoreInner>, assets_path: &Path) {
             return;
         }
         let touches_child = event.paths.iter().any(|p| {
-            p != &assets_owned && normalize_lexical(p).parent() == Some(assets_owned.as_path())
+            let p = rebase(p, &assets_owned);
+            p != assets_owned && normalize_lexical(&p).parent() == Some(assets_owned.as_path())
         });
         if touches_child {
             inner_cb.asset_version.fetch_add(1, Ordering::AcqRel);
@@ -387,9 +388,15 @@ fn refresh_book_watchers(inner: &Arc<BookStoreInner>) {
     }
 
     let inner_cb = Arc::clone(inner);
+    let given_roots = roots.clone();
     let Ok(mut replacement) =
         notify::recommended_watcher(move |res: notify::Result<Event>| match res {
-            Ok(event) => {
+            Ok(mut event) => {
+                for path in &mut event.paths {
+                    for root in &given_roots {
+                        *path = rebase(path, root);
+                    }
+                }
                 if affects_book(&inner_cb, &event) {
                     schedule_reload(&inner_cb);
                 }

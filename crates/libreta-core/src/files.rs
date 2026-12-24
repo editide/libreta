@@ -49,6 +49,26 @@ pub fn normalize_lexical(path: &Path) -> PathBuf {
     }
 }
 
+/// Spells `path` from `root` when it reaches a place inside it another way. The working folder and macOS's file events
+/// name real folders, where `root` may go through a symlink.
+pub fn rebase(path: &Path, root: &Path) -> PathBuf {
+    if path.starts_with(root) {
+        return path.to_path_buf();
+    }
+    let Ok(real_root) = root.canonicalize() else {
+        return path.to_path_buf();
+    };
+    let real_path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    match path
+        .strip_prefix(&real_root)
+        .or_else(|_| real_path.strip_prefix(&real_root))
+    {
+        Ok(inside) if inside.as_os_str().is_empty() => root.to_path_buf(),
+        Ok(inside) => root.join(inside),
+        Err(_) => path.to_path_buf(),
+    }
+}
+
 /// Computes relative path from `from_dir` to `to_path` lexically (matching .NET `Path.GetRelativePath`).
 pub fn relative_path(from_dir: &Path, to_path: &Path) -> PathBuf {
     let from = normalize_lexical(from_dir);
@@ -453,4 +473,32 @@ fn run_git(folder: &Path, args: &[&str]) -> Result<(i32, String, String)> {
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     Ok((exit, stdout, stderr))
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rebase_spells_real_paths_from_a_symlinked_root_even_once_deleted() {
+        let base = std::env::temp_dir()
+            .canonicalize()
+            .unwrap()
+            .join(format!("libreta-rebase-{}", std::process::id()));
+        let (real, link) = (base.join("real"), base.join("link"));
+        std::fs::create_dir_all(&real).unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        std::fs::write(real.join("kept.csv"), "").unwrap();
+
+        let kept = rebase(&real.join("kept.csv"), &link);
+        let deleted = rebase(&real.join("gone/deleted.csv"), &link);
+        let outside = rebase(&base.join("other.csv"), &link);
+        let itself = rebase(&real, &link);
+        std::fs::remove_dir_all(&base).unwrap();
+
+        assert_eq!(kept, link.join("kept.csv"));
+        assert_eq!(deleted, link.join("gone/deleted.csv"));
+        assert_eq!(outside, base.join("other.csv"));
+        assert_eq!(itself, link);
+    }
 }

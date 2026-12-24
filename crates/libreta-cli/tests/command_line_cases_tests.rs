@@ -383,3 +383,27 @@ fn check_validates_every_coordinate_a_comparison_displays() {
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn a_fact_table_is_found_when_the_book_is_given_through_a_symlink() {
+    let folder = lines_book();
+    let link = folder.root.with_extension("link");
+    let _ = fs::remove_file(&link);
+    std::os::unix::fs::symlink(&folder.root, &link).unwrap();
+    folder.write("regions.json", "{\"regions\": {}}");
+
+    let out = Command::new(env!("CARGO_BIN_EXE_libreta"))
+        .arg(&link)
+        .args([
+            "--set-regions",
+            "historical/segments/facts/segments.yaml",
+            "regions.json",
+        ])
+        .current_dir(&folder.root)
+        .output()
+        .unwrap();
+    fs::remove_file(&link).unwrap();
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    assert!(!stderr.contains("is not a fact table"), "{stderr}");
+}

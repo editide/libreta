@@ -12,7 +12,7 @@ use serde::{Deserialize, Deserializer};
 use crate::book::{Book, unboxed_facts};
 use crate::csv;
 use crate::error::{Error, Result};
-use crate::files::{DiskFiles, full_path, full_path_from, relative_path};
+use crate::files::{DiskFiles, full_path, full_path_from, rebase, relative_path};
 use crate::payloads::{UnboxedFact, to_json_html_safe};
 use crate::schema::{self, SourceRegion, decode_fact_table};
 use crate::structure::path_to_slash;
@@ -263,7 +263,7 @@ impl SourceRegionWriter {
         let full_root = full_path(root)?;
         let table = Path::new(table_path);
         let metadata_path = if table.is_absolute() || table.exists() {
-            full_path(table)?
+            rebase(&full_path(table)?, &full_root)
         } else {
             full_path_from(table, &full_root)
         };
